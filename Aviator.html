@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVIATOR — Full Data | MR,PINK X NAAZ10x</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <script src="https://cdn.tailwindcss.com" defer></script>
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: { void: '#05050a', abyss: '#070710' },
+          letterSpacing: { ultra: '0.26em', wide2: '0.18em' },
+        },
+      },
+    };
+  </script>
+  <script src="site-language.js" defer></script>
+  <style>
+    html {
+      height: 100%;
+      scroll-behavior: smooth;
+      background-color: #05050a;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .lucky-brand {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 400;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      min-height: 100vh;
+      background: #000;
+      overflow: hidden;
+    }
+    .game-page-shell {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .game-sticky-header {
+      position: static;
+      z-index: 100;
+      flex: 0 0 auto;
+      max-height: 72vh;
+      max-height: 72dvh;
+      overflow-y: auto;
+      background: #05050a;
+    }
+    .game-page-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .game-page-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .game-page-content {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr) 410px;
+      align-items: start;
+      gap: 12px;
+      width: 100%;
+      max-width: 1152px;
+      margin: 0 auto;
+    }
+    .game-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      max-width: 220px;
+    }
+    .game-right-panel {
+      grid-column: 3;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .game-stats-grid {
+      display: grid;
+      grid-template-columns: 130px;
+      gap: 10px;
+      width: 130px;
+      margin: 0 0 0 auto;
+    }
+    .game-stat-card {
+      box-sizing: border-box;
+      width: 130px;
+    }
+    .game-action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      margin-top: 0;
+    }
+    .game-action-list > button,
+    .game-action-list > .relative,
+    .game-action-list > .relative > button {
+      box-sizing: border-box;
+      width: 100%;
+    }
+    .game-action-list > button,
+    .game-action-list > .relative > button {
+      justify-content: center;
+    }
+    @media (max-width: 768px) {
+      html {
+        height: auto;
+      }
+      body {
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .game-page-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .game-sticky-header {
+        position: relative;
+        z-index: 1000;
+        max-height: none;
+        overflow: visible;
+      }
+      .game-page-content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        max-width: 100%;
+      }
+      .game-controls { width: 100%; max-width: 220px; }
+      .game-right-panel {
+        grid-column: 1;
+        grid-row: auto;
+        width: 100%;
+      }
+      .game-stats-grid {
+        grid-column: 1;
+        grid-template-columns: 130px;
+        width: 130px;
+        margin-left: auto;
+      }
+      .game-stat-card {
+        width: 130px;
+      }
+      .game-page-header-actions {
+        gap: 6px;
+      }
+    }
+    @media (min-width: 769px) {
+      html {
+        height: auto;
+      }
+      body {
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .game-page-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .game-sticky-header {
+        max-height: none;
+        overflow: visible;
+      }
+      .rounds-scroll-area {
+        flex: 0 0 auto;
+        min-height: auto;
+        max-height: none;
+        overflow: visible;
+        overscroll-behavior: auto;
+      }
+    }
+    button {
+      border-radius: 4px !important;
+    }
+    input[type="date"],
+    input[type="time"] {
+      color-scheme: dark;
+      accent-color: #ef4444;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      filter: invert(1);
+      opacity: 0.85;
+    }
+    .rounds-scroll-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: calc(100vh - 18rem);
+      max-height: calc(100dvh - 18rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    @media (min-width: 769px) {
+      .rounds-scroll-area {
+        flex: 0 0 auto;
+        min-height: auto;
+        max-height: none;
+        overflow: visible;
+        overscroll-behavior: auto;
+      }
+    }
+    @media (max-width: 768px) {
+      .rounds-scroll-area {
+        flex: 0 0 auto;
+        min-height: auto;
+        max-height: none;
+        overflow: visible;
+        overscroll-behavior: auto;
+      }
+    }
+    #light-trails-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .mr-pink-glow {
+      background: linear-gradient(90deg, #f472b6 0%, #ec4899 55%, #db2777 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: #ec4899;
+      -webkit-text-fill-color: #ec4899;
+      font-weight: 800;
+      filter: drop-shadow(0 0 18px rgba(236, 72, 153, 0.45));
+    }
+    .pill-crystal-blue {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      border: 1px solid rgba(147, 197, 253, 0.55);
+    }
+    .pill-vivid-purple {
+      background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+      border: 1px solid rgba(196, 181, 253, 0.55);
+    }
+    .pill-hot-pink {
+      background: linear-gradient(180deg, #ff5ca8 0%, #ec2f86 100%);
+      border: 1px solid rgba(251, 182, 214, 0.65);
+    }
+    .pill-gold-yellow {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      border: 1px solid rgba(254, 240, 138, 0.75);
+    }
+    #rounds-grid .round-card {
+      max-width: 100%;
+      overflow: hidden;
+      height: auto;
+      min-height: 0;
+      padding: 6px 10px;
+      gap: 2px;
+    }
+    .round-pill-part {
+      box-sizing: border-box;
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+    }
+    .round-pill-multiplier {
+      background: transparent;
+      color: #fff;
+      min-height: 0;
+      padding: 0;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .round-pill-global-time {
+      max-width: 100%;
+      padding: 0;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    @media (max-width: 359px) {
+      #stake-toggle, #today10x-btn, #time-btn, #date-picker-btn {
+        padding-left: 6px;
+        padding-right: 6px;
+        font-size: 8px;
+      }
+    }
+    @keyframes liveDotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 10px rgba(34, 197, 94, 0.95); }
+      50% { opacity: 0.25; transform: scale(0.85); box-shadow: 0 0 3px rgba(34, 197, 94, 0.3); }
+    }
+    .live-blink-dot { animation: liveDotPulse 1.1s ease-in-out infinite; }
+    body[data-game="aviator"] .rounds-panel {
+      border-color: #ef4444;
+    }
+    body[data-game="aviator"] #rounds-grid .round-card {
+      border: 1px solid #ef4444;
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      min-width: 0;
+      width: 100%;
+    }
+    body[data-game="aviator"] #rounds-grid .round-card.is-selected {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      border: 2px solid #fecaca;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
+    }
+    #rounds-grid {
+      grid-template-columns: repeat(auto-fill, 165px);
+      gap: 10px;
+      justify-content: start;
+    }
+    body[data-game] #rounds-grid .round-card {
+      --pill-glow: 0, 191, 255;
+      --pill-accent: #00bfff;
+      --pill-text: #e0f7ff;
+      position: relative;
+      box-sizing: border-box;
+      display: flex;
+      flex: 0 0 165px;
+      width: 165px;
+      min-width: 165px;
+      max-width: 165px;
+      height: 62px;
+      min-height: 62px;
+      max-height: 62px;
+      padding: 0;
+      gap: 0;
+      overflow: visible;
+      border: 0 !important;
+      border-radius: 0;
+      background: linear-gradient(135deg, #f8fdff 0%, var(--pill-accent) 12%, #111923 45%, var(--pill-accent) 88%, #fff 100%);
+      clip-path: polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%);
+      isolation: isolate;
+      filter: drop-shadow(0 0 5px rgba(var(--pill-glow), 0.6)) drop-shadow(0 0 10px rgba(var(--pill-glow), 0.24));
+      transition: filter 160ms ease;
+    }
+    body[data-game] #rounds-grid .round-card::before,
+    body[data-game] #rounds-grid .round-card::after {
+      position: absolute;
+      inset: 3px;
+      content: "";
+      pointer-events: none;
+      clip-path: polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%);
+    }
+    body[data-game] #rounds-grid .round-card::before {
+      z-index: 0;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background:
+        radial-gradient(circle, rgba(var(--pill-glow), 0.2) 1px, transparent 1.7px) 0 0 / 10px 10px,
+        linear-gradient(135deg, rgba(var(--pill-glow), 0.14), transparent 42%, rgba(var(--pill-glow), 0.08)),
+        linear-gradient(180deg, #10151e, #05070b 58%, #10131a);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+    body[data-game] #rounds-grid .round-card::after {
+      z-index: 1;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 18%, transparent 42%);
+    }
+    body[data-game] #rounds-grid .round-pill-part,
+    body[data-game] #rounds-grid .round-pill-icon {
+      position: relative;
+      z-index: 2;
+    }
+    body[data-game] #rounds-grid .round-pill-multiplier {
+      width: 100%;
+      min-height: 0;
+      padding: 5px 16px 0;
+      color: var(--pill-text) !important;
+      background: linear-gradient(180deg, #fff 0%, var(--pill-text) 46%, var(--pill-accent) 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 5px rgba(var(--pill-glow), 0.58));
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    body[data-game] #rounds-grid .round-pill-global-time {
+      max-width: 100%;
+      padding: 2px 0 5px;
+      color: rgba(255, 255, 255, 0.72) !important;
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    body[data-game] #rounds-grid .round-pill-icon {
+      position: absolute;
+      top: 8px;
+      left: 14px;
+      color: var(--pill-accent);
+      font-size: 10px;
+      line-height: 1;
+      text-shadow: 0 0 6px rgba(var(--pill-glow), 0.9);
+    }
+    body[data-game] #rounds-grid .pill-hex-purple { --pill-glow: 168, 85, 247; --pill-accent: #a855f7; --pill-text: #f3e8ff; }
+    body[data-game] #rounds-grid .pill-hex-gold { --pill-glow: 255, 170, 0; --pill-accent: #ffaa00; --pill-text: #fff3c4; }
+    body[data-game] #rounds-grid .round-card:hover {
+      filter: drop-shadow(0 0 8px rgba(var(--pill-glow), 0.88)) drop-shadow(0 0 14px rgba(var(--pill-glow), 0.42));
+    }
+    body[data-game] #rounds-grid .round-card.is-selected {
+      background: linear-gradient(135deg, #fff 0%, var(--pill-accent) 12%, #111923 45%, var(--pill-accent) 88%, #fff 100%);
+      border: 0 !important;
+      box-shadow: none;
+      filter: drop-shadow(0 0 9px rgba(var(--pill-glow), 0.95)) drop-shadow(0 0 16px rgba(var(--pill-glow), 0.5));
+    }
+    body[data-game="aviator"] #rounds-grid .pill-hex-high {
+      --pill-glow: 255, 46, 154;
+      --pill-accent: #ff2e9a;
+      --pill-text: #ffe0ef;
+    }
+    @media (max-width: 768px) {
+      #rounds-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      body[data-game] #rounds-grid .round-card {
+        flex: 0 1 auto;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        height: 62px;
+        min-height: 62px;
+        max-height: 62px;
+      }
+      body[data-game] #rounds-grid .round-pill-multiplier {
+        padding: 0 4px;
+        font-size: 16px;
+      }
+      body[data-game] #rounds-grid .round-pill-multiplier-long {
+        font-size: 12px;
+      }
+      body[data-game] #rounds-grid .round-pill-icon {
+        top: 6px;
+        left: 8px;
+        font-size: 8px;
+      }
+    }
+    body[data-game="aviator"] .game-action-button.is-action-active {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      border-color: #fecaca;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+    }
+  </style>
+  <link rel="stylesheet" href="white-theme.css" />
+  <style>
+    html,
+    body {
+      min-height: 100%;
+      background-color: #000 !important;
+    }
+
+    body {
+      background: #000 !important;
+    }
+
+    .game-page-shell,
+    #game-sticky-header,
+    #game-sticky-header > header,
+    #game-sticky-header > main {
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    #game-actions {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 220px;
+      gap: 4px;
+      padding: 0;
+      border-radius: 8px;
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    #game-actions .game-action-button {
+      display: flex !important;
+      align-items: center;
+      justify-content: flex-start !important;
+      box-sizing: border-box;
+      width: 100%;
+      height: 36px;
+      min-height: 36px;
+      gap: 6px;
+      padding: 7px 10px !important;
+      border: 0 !important;
+      border-radius: 8px !important;
+      background: #000 !important;
+      background-image: none !important;
+      color: #fff !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1.2;
+      letter-spacing: normal !important;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    #game-actions .game-action-button:hover {
+      background: #1a1a1a !important;
+    }
+
+    #game-actions #stake-toggle,
+    #game-actions #stake-toggle:hover,
+    #game-actions #stake-toggle.is-action-active {
+      background: #000 !important;
+      color: #fff !important;
+      box-shadow: none !important;
+    }
+
+    #game-actions #stake-toggle:hover {
+      background: #1a1a1a !important;
+    }
+
+    #game-actions .game-action-icon {
+      display: block;
+      flex: 0 0 15px;
+      width: 15px;
+      height: 15px;
+      color: currentColor;
+    }
+
+    #game-actions .game-action-emoji {
+      flex: 0 0 15px;
+      width: 15px;
+      font-size: 15px;
+      line-height: 1;
+      text-align: center;
+    }
+
+    #game-actions .game-action-label {
+      flex: 1;
+      text-transform: none;
+    }
+
+    #game-actions #round-country-button {
+      text-transform: none;
+    }
+
+    #game-actions .game-action-button.is-action-active {
+      background: #000 !important;
+      color: #fff !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
+    #game-actions .game-action-new {
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      height: 16px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #00d09c;
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    #round-country-menu {
+      max-height: min(360px, 55vh);
+      overflow-y: auto;
+    }
+
+    #round-country-search {
+      box-sizing: border-box;
+      width: 100%;
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      outline: none;
+      background: #000;
+      color: #fff;
+      font-size: 12px;
+    }
+
+    #round-country-search:focus {
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .round-country-option {
+      display: block;
+      width: 100%;
+      padding: 7px 9px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .round-country-option:hover,
+    .round-country-option[aria-selected="true"] {
+      background: #1a1a1a;
+    }
+
+    .round-country-empty {
+      padding: 8px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+    }
+
+    .live-flight-screen {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: start;
+      box-sizing: border-box;
+      width: 768px;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      background: #05050a;
+      color: #fff;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .live-flight-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .live-flight-brand {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      min-width: 0;
+      gap: 10px;
+    }
+
+    .live-flight-brand-copy {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      gap: 4px;
+    }
+
+    .live-flight-brand-image {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.4);
+      object-fit: contain;
+      padding: 3px;
+    }
+
+    .live-flight-brand-art {
+      flex: 0 1 190px;
+      width: min(190px, 32vw);
+      min-width: 88px;
+      height: auto;
+      max-height: 108px;
+      object-fit: contain;
+    }
+
+    .live-flight-brand-title {
+      margin: 0;
+      color: #ef4444;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .live-flight-data-status {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      gap: 5px;
+      color: #6ee7b7;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      text-transform: uppercase;
+    }
+
+    .live-flight-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .live-flight-multiplier {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .live-flight-stage {
+      position: relative;
+      height: 260px;
+      margin-top: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(0, 153, 255, 0.12), transparent 62%),
+        radial-gradient(ellipse at 82% 18%, rgba(65, 110, 255, 0.1), transparent 48%),
+        linear-gradient(rgba(5, 5, 10, 0.82), rgba(5, 5, 10, 0.82)),
+        url("naaz-blue-smoke.jpg");
+      background-size: cover, cover, cover, contain;
+      background-position: center, center, center, center;
+      background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+      transition: background-color 180ms ease;
+    }
+
+    .live-flight-chart {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .live-flight-chart-grid {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.18);
+      stroke-width: 1;
+      stroke-dasharray: 4 12;
+    }
+
+    .live-candles {
+      pointer-events: none;
+    }
+
+    .live-candle {
+      color: #00bfff;
+      filter: drop-shadow(0 0 7px rgba(0, 191, 255, 0.55));
+    }
+
+    .live-candle-blue {
+      color: #00bfff;
+      filter: drop-shadow(0 0 7px rgba(0, 191, 255, 0.55));
+    }
+
+    .live-candle-purple {
+      color: #a855f7;
+      filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6));
+    }
+
+    .live-candle-pink {
+      color: #ff2e9a;
+      filter: drop-shadow(0 0 10px rgba(255, 46, 154, 0.75)) drop-shadow(0 0 16px rgba(255, 20, 147, 0.35));
+    }
+
+    .live-candle-wick {
+      stroke: currentColor;
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+
+    .live-candle-body {
+      fill: currentColor;
+      rx: 5px;
+    }
+
+    .live-candle.is-entering .live-candle-body {
+      transform-box: fill-box;
+      animation: candleBodyGrow 1s linear both;
+    }
+
+    .live-candle.is-entering.is-rising .live-candle-body {
+      transform-origin: center bottom;
+    }
+
+    .live-candle.is-entering.is-falling .live-candle-body {
+      transform-origin: center top;
+    }
+
+    .live-candle.is-entering .live-candle-wick {
+      animation: candleWickReveal 1s linear both;
+    }
+
+    @keyframes candleBodyGrow {
+      from { transform: scaleY(0.04); opacity: 0.7; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    @keyframes candleWickReveal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .live-candle-pink .live-candle-body {
+      fill: url(#live-candle-pink-gradient);
+    }
+
+    .live-candle-label {
+      fill: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+
+    .live-candle-label-bg {
+      fill: #05050a;
+      stroke: rgba(255, 255, 255, 0.18);
+      stroke-width: 1;
+    }
+
+    .live-flight-caption {
+      min-height: 14px;
+      margin: 8px 0 0;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 10px;
+      text-align: center;
+    }
+
+    .gap-date-tools {
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: linear-gradient(145deg, #0b0b0b, #000);
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    #gap-date-tools > label {
+      padding-right: 28px;
+    }
+
+    #gap-close-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    #gap-close-btn:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    #gap-close-btn:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.8);
+      outline-offset: 2px;
+    }
+
+    #gap-date-input {
+      color-scheme: dark;
+      background: #000;
+      color: #fff;
+    }
+
+    #gap-date-input::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      opacity: 0.85;
+      cursor: pointer;
+    }
+
+    #rounds-grid.is-gap-view {
+      display: block;
+    }
+
+    .gap-time-section {
+      margin-bottom: 12px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(14, 14, 14, 0.98), #030303);
+    }
+
+    .gap-time-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .gap-period-view {
+      flex: 0 0 auto;
+      padding: 5px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .gap-period-view:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .gap-round-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, 165px);
+      justify-content: start;
+      gap: 10px;
+    }
+
+    .gap-time-empty {
+      grid-column: 1 / -1;
+      padding: 10px 0;
+      color: rgba(255, 255, 255, 0.42);
+      font-size: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .gap-time-section {
+        padding: 10px;
+      }
+
+      .gap-round-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .live-flight-screen {
+        grid-column: 1;
+        grid-row: auto;
+        justify-self: center;
+      }
+
+      .live-flight-stage {
+        height: 200px;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .live-flight-screen {
+        width: min(768px, calc(100% + 8px));
+      }
+    }
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .live-flight-screen {
+        width: min(768px, calc(100% + 32px));
+      }
+    }
+
+    @media (min-width: 769px) and (max-width: 1023px) {
+      #rounds-scroll-area > div {
+        width: calc(100vw - 702px);
+        max-width: none;
+        margin-left: 248px;
+        margin-right: 0;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      #rounds-scroll-area > div {
+        width: 768px;
+        max-width: 768px;
+        margin-left: max(272px, calc((100vw - 1152px) / 2 + 208px));
+        margin-right: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .game-page-header-inner {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .game-page-header-inner > a:first-child {
+        flex: 0 0 auto;
+        gap: 4px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .game-page-header-inner > a:first-child svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .game-page-header-actions {
+        flex: 0 1 auto;
+        min-width: 0;
+        gap: 6px;
+      }
+
+      .game-page-header-actions > a {
+        gap: 0;
+        padding: 6px 4px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .game-page-header-actions > a > span:first-child {
+        display: none;
+      }
+
+      .game-page-header-actions > a > span:last-child {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+      }
+
+      #logout-btn {
+        padding: 6px 10px !important;
+        border-radius: 8px !important;
+        font-size: 11px !important;
+        white-space: nowrap;
+      }
+
+      .game-controls {
+        width: 100%;
+        max-width: none;
+      }
+
+      #round-country-menu,
+      #date-filter-popup {
+        display: none !important;
+        position: absolute !important;
+        z-index: 1000;
+      }
+
+      #round-country-menu:not(.hidden),
+      #date-filter-popup:not(.hidden) {
+        display: block !important;
+      }
+
+      #round-country-menu {
+        top: 100%;
+        left: 0;
+        width: min(240px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
+      }
+
+      #date-filter-popup {
+        top: 100%;
+        right: 0;
+        left: auto;
+        width: min(18rem, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
+      }
+
+      #stake-panel,
+      #time-panel {
+        display: none !important;
+      }
+
+      #stake-panel:not(.hidden),
+      #time-panel:not(.hidden) {
+        display: block !important;
+      }
+
+      #game-actions {
+        position: relative;
+        display: flex;
+        flex-flow: row nowrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        width: 100%;
+        max-width: none;
+        gap: 6px;
+        padding: 0 0 32px;
+      }
+
+      #game-actions > button:not(#gap-view-btn):not(#calculation-btn),
+      #game-actions > .relative {
+        flex: 0 0 auto;
+        width: auto !important;
+        min-width: 0;
+      }
+
+      #game-actions > .relative > button,
+      #game-actions .game-action-button {
+        width: auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-width: 100%;
+        gap: 4px;
+        padding: 6px 10px !important;
+        border-radius: 8px !important;
+        font-size: 11px !important;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      #game-actions .game-action-icon,
+      #game-actions .game-action-emoji {
+        display: none !important;
+      }
+
+      #game-actions .game-action-label {
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+
+      #game-actions .game-action-new {
+        flex: 0 0 auto;
+        height: 14px;
+        padding: 2px 4px;
+        font-size: 8px;
+      }
+
+      #game-actions #gap-view-btn {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: auto !important;
+      }
+
+      #game-actions #calculation-btn {
+        position: absolute;
+        left: 62px;
+        bottom: 0;
+        width: auto !important;
+      }
+
+      .game-stats-grid {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+        margin: 0;
+      }
+
+      .game-stat-card {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        justify-content: center;
+        width: 33.33%;
+        min-width: 0;
+        height: 62px;
+        padding: 8px 4px !important;
+      }
+
+      .game-stat-card:nth-child(1) { order: 3; }
+      .game-stat-card:nth-child(2) { order: 2; }
+      .game-stat-card:nth-child(3) { order: 1; }
+
+      .game-stat-card p:first-child {
+        font-size: 9px !important;
+        line-height: 1.1;
+      }
+
+      .game-stat-card p:last-child {
+        margin-top: 4px !important;
+        font-size: 16px !important;
+        line-height: 1.2;
+      }
+    }
+
+    @media (max-width: 359px) {
+      main {
+        padding-right: 8px !important;
+        padding-left: 8px !important;
+      }
+
+      #game-actions {
+        gap: 2px;
+      }
+
+      #game-actions > .relative > button,
+      #game-actions .game-action-button {
+        padding-right: 2px !important;
+        padding-left: 2px !important;
+      }
+    }
+  </style>
+</head>
+<body data-game="aviator" class="relative selection:bg-pink-500/30 selection:text-pink-200">
+  <canvas id="light-trails-canvas" aria-hidden="true"></canvas>
+  <div class="pointer-events-none fixed -top-24 -right-24 h-80 w-80 rounded-full bg-indigo-600/20 blur-3xl z-0" aria-hidden="true"></div>
+
+  <div class="game-page-shell relative z-10 flex flex-col">
+    <div id="game-sticky-header" class="game-sticky-header shrink-0">
+    <!-- Header -->
+    <header class="w-full px-5 sm:px-10 lg:px-16 pt-6 sm:pt-8">
+      <div class="game-page-header-inner mx-auto max-w-6xl">
+        <a
+          href="Dashboard.html"
+          class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/[0.03] px-4 sm:px-5 py-1.5 text-[10px] sm:text-[11px] font-medium tracking-wide2 uppercase text-white/95 hover:border-pink-400/70 hover:bg-white/10 transition-all backdrop-blur-sm"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          BACK
+        </a>
+
+        <div class="game-page-header-actions">
+          <a href="Dashboard.html" class="inline-flex items-center gap-2.5 text-white/95 hover:text-white transition-colors rounded-full py-1 px-1.5">
+            <span class="relative flex h-5 w-5 items-center justify-center">
+              <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+              </svg>
+            </span>
+            <span class="lucky-brand" translate="no">MR,PINK <span class="brand-cross">X</span> NAAZ10x</span>
+          </a>
+
+          <button
+            id="logout-btn"
+            type="button"
+            class="rounded-full border border-white/35 bg-white/[0.03] px-4 sm:px-5 py-1.5 text-[10px] sm:text-[11px] font-medium tracking-wide2 uppercase text-white/95 hover:border-pink-400/70 hover:bg-white/10 transition-all backdrop-blur-sm"
+          >
+            LOG OUT
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-1 px-5 sm:px-10 lg:px-16 pt-0 pb-12">
+      <div class="game-page-content">
+        <div class="game-controls">
+        <!-- Action buttons -->
+        <div id="game-actions" class="game-action-list">
+          <div class="relative">
+            <button id="round-country-button" type="button" aria-expanded="false" aria-haspopup="listbox" class="game-action-button">
+              <span class="game-action-emoji" aria-hidden="true">🔍</span>
+              <span id="round-country-label" class="game-action-label">Country</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div id="round-country-menu" class="hidden absolute left-0 top-full z-50 mt-1 w-full min-w-0 rounded-lg border border-white/10 bg-[#090909] p-2 shadow-2xl">
+              <label for="round-country-search" class="sr-only">Search country</label>
+              <input id="round-country-search" type="search" placeholder="Search country..." autocomplete="off" />
+              <div id="round-country-options" role="listbox" aria-label="Countries"></div>
+            </div>
+          </div>
+          <button id="stake-toggle" type="button" class="game-action-button">
+            <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
+            <span class="game-action-label">STAKE</span>
+          </button>
+          <button id="today10x-btn" type="button" class="game-action-button">
+            <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 6-7"/></svg>
+            <span class="game-action-label">TODAY 10X</span>
+            <span class="game-action-new">NEW</span>
+          </button>
+          <button id="gap-view-btn" type="button" class="game-action-button" aria-pressed="false">
+            <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M3 12h3m12 0h3"/></svg>
+            <span class="game-action-label">GAP</span>
+          </button>
+          <button id="calculation-btn" type="button" class="game-action-button">
+            <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg>
+            <span class="game-action-label">Calculation</span>
+          </button>
+          <button id="time-btn" type="button" class="game-action-button">
+            <span class="game-action-emoji" aria-hidden="true">🔍</span>
+            <span class="game-action-label">Time</span>
+          </button>
+          <div class="relative">
+            <button id="date-picker-btn" type="button" aria-expanded="false" class="game-action-button">
+              <span class="game-action-emoji" aria-hidden="true">📅</span>
+              <span class="game-action-label">Search</span>
+            </button>
+            <div id="date-filter-popup" class="hidden absolute left-0 right-auto sm:left-auto sm:right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-3rem)] rounded-2xl border border-pink-400/60 bg-[#090915] p-4 shadow-2xl">
+              <label for="date-filter-input" class="mb-2 block text-[10px] font-semibold uppercase tracking-wide2 text-white/70">Select date</label>
+              <input id="date-filter-input" type="date" class="w-full rounded-lg border border-white/20 bg-white/[0.04] px-3 py-2 text-sm text-white [color-scheme:dark] focus:outline-none focus:border-pink-400/70" />
+              <fieldset class="mt-3 space-y-2">
+                <legend class="mb-2 text-[10px] font-semibold uppercase tracking-wide2 text-white/70">Show rounds</legend>
+                <label class="flex items-center gap-2 text-xs text-white/90"><input type="radio" name="date-result-mode" value="all" checked class="accent-pink-500" />All Data</label>
+                <label class="flex items-center gap-2 text-xs text-white/90"><input type="radio" name="date-result-mode" value="10x" class="accent-pink-500" />10x Only</label>
+              </fieldset>
+              <button id="date-filter-apply" type="button" class="mt-4 w-full rounded-full pill-hot-pink px-4 py-2 text-[11px] font-semibold uppercase tracking-wide2 text-white">SHOW RESULTS</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stake / multiplier search (opens from STAKE button) -->
+        <div id="stake-panel" class="hidden mt-3 w-full rounded-2xl border border-white/12 bg-[#090915]/70 p-2.5 sm:p-3 backdrop-blur-xl">
+          <div class="flex items-center gap-2">
+            <input
+              id="stake-input"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="Search multiplier (e.g. 2x)"
+              class="flex-1 min-w-0 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/60"
+            />
+            <button id="stake-btn" type="button" class="shrink-0 rounded-full pill-hot-pink px-5 sm:px-6 py-2 text-[11px] font-semibold uppercase tracking-wide2 text-white">
+              SEARCH
+            </button>
+            <button id="stake-close" type="button" title="Close stake search" class="inline-flex shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/[0.03] p-2 text-white/90 hover:border-pink-400/70 hover:bg-white/10 transition-all">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <p class="mt-2 text-[10px] tracking-wide text-white/45">2x–9x → that bracket (2.00–2.99x) · 10x → 10–99.99x · 100x → 100x &amp; above</p>
+        </div>
+        <div id="time-panel" class="hidden mt-3 w-full rounded-2xl border border-white/12 bg-[#090915]/70 p-2.5 sm:p-3 backdrop-blur-xl">
+          <div class="flex items-center gap-2">
+            <input
+              id="time-input"
+              type="time"
+              class="flex-1 min-w-0 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-pink-400/60"
+            />
+            <button id="time-search-btn" type="button" class="shrink-0 rounded-full pill-hot-pink px-5 sm:px-6 py-2 text-[11px] font-semibold uppercase tracking-wide2 text-white">
+              SEARCH
+            </button>
+            <button id="time-close" type="button" title="Close time search" class="inline-flex shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/[0.03] p-2 text-white/90 hover:border-pink-400/70 hover:bg-white/10 transition-all">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <p class="mt-2 text-[10px] tracking-wide text-white/45">Search a time (e.g. 11:15) to view data from the start of that hour (11:00–11:15).</p>
+        </div>
+        </div>
+        <section id="live-flight-screen" class="live-flight-screen" data-state="waiting" aria-label="Live Aviator round">
+          <div class="live-flight-header">
+            <div class="live-flight-brand">
+              <img src="Aviator.png" alt="Aviator logo" class="live-flight-brand-image" />
+              <div class="live-flight-brand-copy">
+                <h1 class="live-flight-brand-title">AVIATOR</h1>
+                <p class="live-flight-data-status">
+                  <span class="live-blink-dot inline-block h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+                  <span id="round-data-status">Loading live round data...</span>
+                </p>
+              </div>
+              <span id="live-flight-status" class="live-flight-status" aria-live="polite">WAITING FOR NEXT ROUND...</span>
+            </div>
+            <img src="kazimo-logo.jpg" alt="Kazimo logo" class="live-flight-brand-art" />
+            <strong id="live-flight-multiplier" class="live-flight-multiplier" aria-hidden="true">0.00x</strong>
+          </div>
+          <div class="live-flight-stage">
+            <svg class="live-flight-chart" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="live-candle-pink-gradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ff79bd"></stop>
+                  <stop offset="48%" stop-color="#ff2e9a"></stop>
+                  <stop offset="100%" stop-color="#ff1493"></stop>
+                </linearGradient>
+              </defs>
+              <g class="live-flight-chart-grid">
+                <path d="M0 80H1000 M0 160H1000 M0 240H1000 M0 320H1000 M125 0V400 M250 0V400 M375 0V400 M500 0V400 M625 0V400 M750 0V400 M875 0V400"></path>
+              </g>
+              <g id="live-flight-candles" class="live-candles"></g>
+            </svg>
+          </div>
+          <p id="live-flight-caption" class="live-flight-caption">Waiting for the next API round.</p>
+        </section>
+        <div class="game-right-panel">
+        <div class="game-stats-grid">
+          <div class="game-stat-card rounded-xl border border-white/12 bg-[#090915]/70 px-2 py-1.5 sm:py-2 backdrop-blur-xl text-center">
+            <p class="text-[8px] sm:text-[9px] uppercase tracking-wide2 text-white/50">Rounds</p>
+            <p class="mt-0.5 text-sm sm:text-lg font-extrabold text-white" id="stat-rounds">—</p>
+          </div>
+          <div class="game-stat-card rounded-xl border border-white/12 bg-[#090915]/70 px-2 py-1.5 sm:py-2 backdrop-blur-xl text-center">
+            <p class="text-[8px] sm:text-[9px] uppercase tracking-wide2 text-white/50">Average</p>
+            <p class="mt-0.5 text-sm sm:text-lg font-extrabold text-sky-300" id="stat-average">—</p>
+          </div>
+          <div class="game-stat-card rounded-xl border border-white/12 bg-[#090915]/70 px-2 py-1.5 sm:py-2 backdrop-blur-xl text-center">
+            <p class="text-[8px] sm:text-[9px] uppercase tracking-wide2 text-white/50">Highest</p>
+            <p class="mt-0.5 text-sm sm:text-lg font-extrabold text-pink-300" id="stat-highest">—</p>
+          </div>
+        </div>
+        </div>
+      </div>
+    </main>
+    </div>
+
+    <section id="rounds-scroll-area" class="rounds-scroll-area w-full px-4 sm:px-6 pb-3">
+      <div class="mx-auto w-full max-w-3xl">
+        <!-- Rounds pills -->
+        <div id="rounds-panel" class="rounds-panel w-full rounded-2xl border border-white/12 bg-[#090915]/70 p-3 sm:p-4 backdrop-blur-xl">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-2">
+              <h2 id="rounds-title" class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.18em] text-red-500">All Rounds</h2>
+              <span id="rounds-subtitle" class="truncate text-[10px] font-medium uppercase tracking-wider text-white/50">Today</span>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+              <button id="close-filter-btn" type="button" class="hidden shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/[0.04] p-1.5 text-white/90 hover:border-pink-400/70 hover:bg-white/10 transition-all" title="Close filtered results" aria-label="Close filtered results">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="gap-date-tools" class="gap-date-tools hidden mb-3 p-3">
+            <button id="gap-close-btn" type="button" aria-label="Close GAP view" title="Close GAP view">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+            <label for="gap-date-input" class="mb-2 block text-[10px] font-bold uppercase tracking-[0.12em] text-white/75">Choose date · 3-hour periods</label>
+            <div class="flex items-center gap-2">
+              <input id="gap-date-input" type="date" class="min-w-0 flex-1 rounded-lg border border-white/15 px-3 py-2 text-xs focus:border-white/40 focus:outline-none" />
+              <button id="gap-date-apply" type="button" class="shrink-0 rounded-lg border border-white/20 bg-white/[0.08] px-3 py-2 text-[10px] font-bold uppercase tracking-wide text-white transition hover:bg-white/[0.15]">Show</button>
+            </div>
+            <p class="mt-2 text-[9px] leading-relaxed text-white/45">Rounds are grouped into eight 3-hour periods and saved by date on this device.</p>
+            <p id="gap-date-status" class="mt-2 text-[9px] text-white/60" aria-live="polite"></p>
+          </div>
+          <div id="rounds-grid" class="grid grid-cols-3 gap-1.5 sm:grid-cols-5 sm:gap-2"></div>
+          <div class="mt-4 flex flex-col items-center gap-2">
+            <p id="load-progress" class="text-[10px] uppercase tracking-wider text-white/45">Showing 0 of 0 rounds</p>
+            <button
+              id="load-more-btn"
+              type="button"
+              class="rounded-full border border-white/25 bg-white/[0.04] px-6 py-2 text-[11px] font-semibold uppercase tracking-wide2 text-white/95 hover:border-pink-400/70 hover:bg-white/10 transition-all backdrop-blur-sm"
+            >
+              LOAD MORE
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* ---------- Render all available rounds ---------- */
+    (function () {
+      var CHUNK = 50;
+      var ROUNDS_CACHE_KEY = 'live-screen-all-rounds-aviator-v1';
+      var HISTORY_API_URL = window.location.protocol === 'file:'
+        ? 'http://localhost:3000/api/history'
+        : '/api/history';
+      window.liveRoundHistoryReady = false;
+      window.liveRoundSyncAvailable = false;
+      window.liveRoundLastId = null;
+
+      function dateTimeInPakistan(date) {
+        var parts = {};
+        new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Karachi',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+        }).formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
+        return {
+          date: parts.year + '-' + parts.month + '-' + parts.day,
+          time: parts.hour + ':' + parts.minute + ':' + parts.second
+        };
+      }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function validDate(date) {
+        var parsed = new Date(date + 'T00:00:00Z');
+        return isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+      }
+      function validClock(time) {
+        var parts = time.split(':').map(Number);
+        return parts.length === 3 && parts[0] < 24 && parts[1] < 60 && parts[2] < 60;
+      }
+      var roundsDate = dateTimeInPakistan(new Date()).date;
+      var rounds = [];
+      var currentDateRounds = [];
+      var loadError = false;
+      var dataLoaded = false;
+      var statusText = document.getElementById('round-data-status');
+
+      // Stats
+      function updateStats() {
+        var max = 0, sum = 0;
+        currentDateRounds.forEach(function (r) { var v = parseFloat(r.mult); if (v > max) max = v; sum += v; });
+        document.getElementById('stat-highest').textContent = currentDateRounds.length ? max.toFixed(2) + 'x' : '—';
+        document.getElementById('stat-average').textContent = currentDateRounds.length ? (sum / currentDateRounds.length).toFixed(2) + 'x' : '—';
+        document.getElementById('stat-rounds').textContent = currentDateRounds.length;
+      }
+
+      function normalizeApiTime(value, fallbackDate) {
+        var raw = value == null ? '' : String(value).trim();
+        if (value instanceof Date || typeof value === 'number' || /^\d{10,13}(?:\.\d+)?$/.test(raw)) {
+          var epoch = value instanceof Date ? value.getTime() : Number(value);
+          if (typeof value === 'number' || /^\d{10,13}(?:\.\d+)?$/.test(raw)) {
+            if (Math.abs(epoch) < 1000000000000) epoch *= 1000;
+          }
+          var instant = new Date(epoch);
+          if (isFinite(instant.getTime())) {
+            var zoned = dateTimeInPakistan(instant);
+            return { date: zoned.date, timePK: zoned.time, display: zoned.time, instant: instant.getTime() };
+          }
+        }
+
+        var dateTime = /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/.exec(raw);
+        var hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+        if (dateTime && !hasTimezone) {
+          var wallClock = pad(Number(dateTime[2])) + ':' + dateTime[3] + ':' + (dateTime[4] || '00');
+          if (validDate(dateTime[1]) && validClock(wallClock)) {
+            return { date: dateTime[1], timePK: wallClock, display: wallClock, instant: pkClockToUtc(dateTime[1], wallClock).getTime() };
+          }
+        }
+
+        var timeOnly = /^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/.exec(raw);
+        if (timeOnly) {
+          var time = pad(Number(timeOnly[1])) + ':' + timeOnly[2] + ':' + (timeOnly[3] || '00');
+          if (validClock(time)) {
+            var date = fallbackDate || roundsDate;
+            return { date: date, timePK: time, display: time, instant: pkClockToUtc(date, time).getTime() };
+          }
+        }
+
+        var parsed = new Date(raw);
+        if (raw && isFinite(parsed.getTime())) {
+          var parsedZoned = dateTimeInPakistan(parsed);
+          return { date: parsedZoned.date, timePK: parsedZoned.time, display: parsedZoned.time, instant: parsed.getTime() };
+        }
+        return { date: '', timePK: raw || '—', display: raw || '—', instant: null };
+      }
+
+      function normalizeApiRound(item, index, fallbackDate) {
+        var rawMultiplier = item && item.round;
+        var multiplier = Number(rawMultiplier);
+        if (!item || typeof item !== 'object' || rawMultiplier == null || String(rawMultiplier).trim() === '' || !isFinite(multiplier)) {
+          throw new Error('Invalid Aviator round at items[' + index + ']');
+        }
+        var roundNo = item.round_no == null ? '' : String(item.round_no).trim();
+        if (!roundNo) throw new Error('Missing round_no at items[' + index + ']');
+        var time = normalizeApiTime(item.time, fallbackDate);
+        var formattedMultiplier = multiplier.toFixed(2) + 'x';
+        return {
+          n: roundNo,
+          round: multiplier,
+          multiplier: multiplier,
+          date: time.date,
+          timePK: time.timePK,
+          timeText: time.display,
+          timeIN: '',
+          mult: formattedMultiplier,
+          pk: time.timePK,
+          in: '',
+          instant: time.instant
+        };
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+        });
+      }
+
+      updateStats();
+
+      function pillStyle(value) {
+        var v = parseFloat(value);
+        if (v >= 10) return { pill: 'pill-hex-high' };
+        if (v >= 2) return { pill: 'pill-hex-purple' };
+        return { pill: 'pill-hex-blue' };
+      }
+
+      var grid = document.getElementById('rounds-grid');
+      var btn = document.getElementById('load-more-btn');
+      var progress = document.getElementById('load-progress');
+      var input = document.getElementById('stake-input');
+      var stakeBtn = document.getElementById('stake-btn');
+      var stakeToggle = document.getElementById('stake-toggle');
+      var stakePanel = document.getElementById('stake-panel');
+      var stakeClose = document.getElementById('stake-close');
+      if (!grid) return;
+
+      var view = rounds.slice();
+      var rendered = 0;
+      var displayedCount = CHUNK;
+      var selectedRoundKey = '';
+      var dateFilterMode = 'all';
+      var dateFilterValue = '';
+      var dateMultiplierMode = 'all';
+      var activeRoundFilter = function () { return rounds.slice(); };
+      var datePickerInput = document.getElementById('date-filter-input');
+      var datePickerBtn = document.getElementById('date-picker-btn');
+      var dateFilterPopup = document.getElementById('date-filter-popup');
+      var dateFilterApply = document.getElementById('date-filter-apply');
+      var gapViewBtn = document.getElementById('gap-view-btn');
+      var gapDateTools = document.getElementById('gap-date-tools');
+      var gapDateInput = document.getElementById('gap-date-input');
+      var gapDateApply = document.getElementById('gap-date-apply');
+      var gapDateStatus = document.getElementById('gap-date-status');
+      var gapCloseBtn = document.getElementById('gap-close-btn');
+      var gapMode = false;
+      var gapSelectedDate = '';
+      var gapRequestId = 0;
+      var gapRoundGroups = [];
+      var gapExpandedGroups = {};
+      var gapRenderedDate = '';
+      var gapDataReady = true;
+      var gapPreviousTitle = '';
+      var gapPreviousSubtitle = '';
+      var actionButtons = ['stake-toggle', 'today10x-btn', 'gap-view-btn', 'time-btn', 'date-picker-btn']
+        .map(function (id) { return document.getElementById(id); })
+        .filter(function (button) { return Boolean(button); });
+      var calculationBtn = document.getElementById('calculation-btn');
+      if (calculationBtn) calculationBtn.addEventListener('click', function () {
+        window.location.href = 'calculation.html';
+      });
+      actionButtons.forEach(function (button) {
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', function () {
+          if (button !== gapViewBtn && gapMode) closeGapView();
+          actionButtons.forEach(function (candidate) {
+            var active = candidate === button;
+            if (active) candidate.classList.add('is-action-active');
+            else candidate.classList.remove('is-action-active');
+            candidate.setAttribute('aria-pressed', String(active));
+          });
+        });
+      });
+      function closeRoundCountryMenu() {
+        if (window.roundTimeDisplay) window.roundTimeDisplay.closeMenu();
+      }
+      var gameActions = document.getElementById('game-actions');
+      if (gameActions) gameActions.addEventListener('click', function (event) {
+        if (!window.matchMedia('(max-width: 768px)').matches) return;
+        var target = event.target.closest('button');
+        if (!target || !gameActions.contains(target)) return;
+        var activeId = target.id;
+        var countryMenu = document.getElementById('round-country-menu');
+        if (countryMenu && countryMenu.contains(target)) activeId = 'round-country-button';
+        if (dateFilterPopup && dateFilterPopup.contains(target)) activeId = 'date-picker-btn';
+        if (stakePanel && stakePanel.contains(target)) activeId = 'stake-toggle';
+        if (timePanel && timePanel.contains(target)) activeId = 'time-btn';
+
+        if (activeId === 'round-country-button') actionButtons.forEach(function (candidate) {
+          candidate.classList.remove('is-action-active');
+          candidate.setAttribute('aria-pressed', 'false');
+        });
+        if (activeId !== 'round-country-button') closeRoundCountryMenu();
+        if (activeId !== 'date-picker-btn') closeDatePicker();
+        if (activeId !== 'stake-toggle' && stakePanel) stakePanel.classList.add('hidden');
+        if (activeId !== 'time-btn' && timePanel) timePanel.classList.add('hidden');
+        if (activeId !== 'gap-view-btn' && gapMode) closeGapView();
+      }, true);
+
+      function roundKey(round) {
+        return [round.date, round.n, round.timePK].join('|');
+      }
+
+      function roundCardMarkup(round, index) {
+        var style = pillStyle(round.mult, index);
+        var key = roundKey(round);
+        var isSelected = key === selectedRoundKey;
+        var roundTimestamp = round.instant !== null && Number.isFinite(round.instant)
+          ? round.instant
+          : pkClockToUtc(round.date, round.timePK).getTime();
+        return '<button type="button" data-round-key="' + escapeHtml(key) + '" aria-pressed="' + isSelected + '" class="round-card ' + style.pill + (isSelected ? ' is-selected' : '') + ' text-center flex flex-col items-center justify-center">'
+          + '<span class="round-pill-icon" aria-hidden="true">✦</span>'
+          + '<span class="round-pill-part round-pill-multiplier' + (round.mult.length > 6 ? ' round-pill-multiplier-long' : '') + '">' + escapeHtml(round.mult) + '</span>'
+          + '<span class="round-pill-part round-pill-global-time" data-round-time="' + roundTimestamp + '"></span>'
+          + '</button>';
+      }
+
+      function renderChunk() {
+        var end = Math.min(displayedCount, view.length);
+        var html = '';
+        for (var j = rendered; j < end; j++) {
+          html += roundCardMarkup(view[j], j);
+        }
+        grid.insertAdjacentHTML('beforeend', html);
+        if (window.roundTimeDisplay) window.roundTimeDisplay.update();
+        if (window.siteLanguage) window.siteLanguage.updateGlobalTimes();
+        rendered = end;
+
+        if (progress) progress.textContent = 'Showing ' + rendered + ' of ' + view.length + ' rounds';
+        if (btn) {
+          var allLoaded = rendered >= view.length;
+          btn.disabled = allLoaded;
+          btn.textContent = allLoaded ? 'All Loaded' : 'LOAD MORE';
+          btn.classList.toggle('opacity-40', allLoaded);
+          btn.classList.toggle('cursor-default', allLoaded);
+        }
+      }
+
+      function filterDateRounds(list) {
+        if (dateFilterMode === 'date') {
+          list = list.filter(function (r) { return r.date === dateFilterValue; });
+          if (dateMultiplierMode === '10x') {
+            list = list.filter(function (r) { return parseFloat(r.mult) >= 10; });
+          }
+        }
+        return list;
+      }
+
+      function resetAndRender(list) {
+        if (gapMode) return;
+        list = filterDateRounds(list);
+        view = list;
+        rendered = 0;
+        grid.innerHTML = '';
+        if (btn) { btn.disabled = false; btn.textContent = 'LOAD MORE'; btn.classList.remove('opacity-40', 'cursor-default'); }
+        if (!view.length) {
+          if (progress) {
+            if (loadError) progress.textContent = 'Unable to load live round data';
+            else if (!dataLoaded) progress.textContent = 'Loading live round data...';
+            else if (!rounds.length) progress.textContent = 'No live round data';
+            else progress.textContent = dateFilterMode === 'date'
+              ? (dateMultiplierMode === '10x' ? 'No 10x rounds on this date' : 'No data for this date')
+              : 'No rounds found in this bracket';
+          }
+          if (btn) { btn.disabled = true; btn.textContent = 'NO DATA'; btn.classList.add('opacity-40', 'cursor-default'); }
+        } else {
+          renderChunk();
+        }
+      }
+
+      function syncRounds(list) {
+        if (gapMode) return;
+        list = filterDateRounds(list);
+        if (!rendered || !list.length) {
+          resetAndRender(list);
+          return;
+        }
+
+        function identity(round) {
+          return round.date + '|' + (round.n || [round.timePK, round.mult].join('|'));
+        }
+        var oldCards = new Map();
+        for (var i = 0; i < rendered; i++) {
+          oldCards.set(identity(view[i]), { round: view[i], element: grid.children[i] });
+        }
+        var end = Math.min(displayedCount, list.length);
+        list.forEach(function (round, index) {
+          if (oldCards.has(identity(round))) end = Math.max(end, index + 1);
+        });
+        var nextCards = [];
+        for (var j = 0; j < end; j++) {
+          var round = list[j];
+          var old = oldCards.get(identity(round));
+          var markup = roundCardMarkup(round, j);
+          var element = old && old.element;
+          if (!element || roundCardMarkup(old.round, j) !== markup) {
+            var template = document.createElement('template');
+            template.innerHTML = markup;
+            element = template.content.firstElementChild;
+            if (old && old.element) old.element.replaceWith(element);
+          }
+          nextCards.push(element);
+          oldCards.delete(identity(round));
+        }
+        oldCards.forEach(function (card) { card.element.remove(); });
+        var next = null;
+        for (var k = nextCards.length - 1; k >= 0; k--) {
+          if (nextCards[k].parentNode !== grid || nextCards[k].nextElementSibling !== next) {
+            grid.insertBefore(nextCards[k], next);
+          }
+          next = nextCards[k];
+        }
+        view = list;
+        rendered = end;
+        displayedCount = Math.max(displayedCount, rendered);
+        renderChunk();
+      }
+
+      function clearRoundsForFetch(message) {
+        rounds = [];
+        forceRenderAfterFetch = true;
+        dataLoaded = false;
+        loadError = false;
+        updateStats();
+        resetAndRender([]);
+        if (progress) progress.textContent = message;
+        if (statusText) statusText.textContent = message;
+      }
+
+      function closeDatePicker() {
+        if (dateFilterPopup) dateFilterPopup.classList.add('hidden');
+        if (datePickerBtn) datePickerBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (datePickerBtn && dateFilterPopup) datePickerBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        closeRoundCountryMenu();
+        var isOpen = !dateFilterPopup.classList.contains('hidden');
+        dateFilterPopup.classList.toggle('hidden', isOpen);
+        datePickerBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+      if (dateFilterPopup) dateFilterPopup.addEventListener('click', function (event) { event.stopPropagation(); });
+      document.addEventListener('click', closeDatePicker);
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') { closeDatePicker(); closeRoundCountryMenu(); }
+      });
+      if (dateFilterApply) dateFilterApply.addEventListener('click', function () {
+        if (!datePickerInput || !datePickerInput.value) {
+          if (datePickerInput) datePickerInput.focus();
+          return;
+        }
+        dateFilterValue = datePickerInput.value;
+        dateFilterMode = 'date';
+        var selectedMode = document.querySelector('input[name="date-result-mode"]:checked');
+        dateMultiplierMode = selectedMode ? selectedMode.value : 'all';
+        if (titleEl) titleEl.textContent = dateFilterValue;
+        if (subtitleEl) subtitleEl.textContent = dateMultiplierMode === '10x' ? '10x and Above' : 'All Data';
+        if (closeBtn) { closeBtn.classList.remove('hidden'); closeBtn.classList.add('inline-flex'); }
+        if (stakePanel) stakePanel.classList.add('hidden');
+        if (timePanel) timePanel.classList.add('hidden');
+        if (input) input.value = '';
+        activeRoundFilter = function () { return rounds.slice(); };
+        closeDatePicker();
+        clearRoundsForFetch('Loading data for ' + dateFilterValue + '...');
+        loadRounds(dateFilterValue);
+      });
+      function bracketFor(v) {
+        if (v < 10) return { min: v, max: v + 0.99 };      // 2x -> 2.00-2.99x
+        if (v < 100) return { min: 10, max: 99.99 };       // 10x -> 10-99.99x
+        return { min: 100, max: Infinity };                // 100x -> 100x & above
+      }
+
+      function applyFilter() {
+        var raw = (input && input.value ? input.value : '').trim().toLowerCase();
+        var num = parseFloat(raw.replace(/[^0-9.]/g, ''));
+        if (!isFinite(num) || num <= 0) {
+          activeRoundFilter = function () { return rounds.slice(); };
+          resetAndRender(activeRoundFilter()); return;
+        }
+        var b = bracketFor(num);
+        activeRoundFilter = function () { return rounds.filter(function (r) {
+          var v = parseFloat(r.mult);
+          return v >= b.min && v <= b.max;
+        }); };
+        resetAndRender(activeRoundFilter());
+      }
+
+      if (btn) btn.addEventListener('click', function () {
+        var scrollPositions = [];
+        for (var parent = grid.parentElement; parent; parent = parent.parentElement) {
+          if (parent !== document.body && parent !== document.documentElement) {
+            scrollPositions.push({ element: parent, top: parent.scrollTop, left: parent.scrollLeft });
+          }
+        }
+        var scrollX = window.scrollX, scrollY = window.scrollY;
+        displayedCount = rendered + CHUNK;
+        renderChunk();
+        scrollPositions.forEach(function (position) {
+          if (position.element.scrollTop !== position.top) position.element.scrollTop = position.top;
+          if (position.element.scrollLeft !== position.left) position.element.scrollLeft = position.left;
+        });
+        if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+          window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+        }
+      });
+      grid.addEventListener('click', function (event) {
+        var viewButton = event.target.closest('button[data-gap-view-index]');
+        if (viewButton) {
+          var groupIndex = Number(viewButton.getAttribute('data-gap-view-index'));
+          var content = grid.querySelector('[data-gap-content-index="' + groupIndex + '"]');
+          if (!Number.isInteger(groupIndex) || !content || !gapRoundGroups[groupIndex]) return;
+          var expanded = viewButton.getAttribute('aria-expanded') === 'true';
+          if (!expanded && content.getAttribute('data-loaded') !== 'true') {
+            content.innerHTML = gapGroupMarkup(gapRoundGroups[groupIndex]);
+            content.setAttribute('data-loaded', 'true');
+            if (window.roundTimeDisplay) window.roundTimeDisplay.update();
+          }
+          content.classList.toggle('hidden', expanded);
+          viewButton.setAttribute('aria-expanded', String(!expanded));
+          viewButton.textContent = expanded ? 'View' : 'Hide';
+          gapExpandedGroups[groupIndex] = !expanded;
+          return;
+        }
+        var card = event.target.closest('button[data-round-key]');
+        if (!card) return;
+        selectedRoundKey = card.getAttribute('data-round-key');
+        grid.querySelectorAll('button[data-round-key]').forEach(function (roundButton) {
+          var selected = roundButton.getAttribute('data-round-key') === selectedRoundKey;
+          if (selected) roundButton.classList.add('is-selected');
+          else roundButton.classList.remove('is-selected');
+          roundButton.setAttribute('aria-pressed', String(selected));
+        });
+      });
+      if (stakeBtn) stakeBtn.addEventListener('click', applyFilter);
+      if (input) input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); applyFilter(); }
+      });
+
+      /* ---------- Stake / Time search panels (toggle) ---------- */
+      var timeToggle = document.getElementById('time-btn');
+      var timePanel = document.getElementById('time-panel');
+      var timeInput = document.getElementById('time-input');
+      var timeSearchBtn = document.getElementById('time-search-btn');
+      var timeClose = document.getElementById('time-close');
+
+      function resetAllRounds() {
+        var wasDateView = dateFilterMode === 'date';
+        dateFilterMode = 'all';
+        dateMultiplierMode = 'all';
+        activeRoundFilter = function () { return rounds.slice(); };
+        if (datePickerInput) datePickerInput.value = '';
+        if (titleEl) titleEl.textContent = 'All Rounds';
+        if (subtitleEl) subtitleEl.textContent = 'Today';
+        if (closeBtn) { closeBtn.classList.add('hidden'); closeBtn.classList.remove('inline-flex'); }
+        if (wasDateView) clearRoundsForFetch('Loading current-date rounds...');
+        else resetAndRender(rounds.slice());
+        loadRounds();
+      }
+
+      /* Time search: e.g. 11:15 -> only that hour's data up to minute 15 */
+      function applyTimeFilter() {
+        var raw = timeInput && timeInput.value ? timeInput.value.trim() : '';
+        if (!raw) { resetAllRounds(); return; }
+        var parts = raw.split(':');
+        var hh = parseInt(parts[0], 10);
+        var mm = parts.length > 1 ? parseInt(parts[1], 10) : 59;
+        if (!isFinite(hh) || hh < 0 || hh > 23) { resetAllRounds(); return; }
+        if (!isFinite(mm) || mm < 0 || mm > 59) mm = 59;
+        var hhP = pad(hh), mmP = pad(mm);
+        if (titleEl) titleEl.textContent = 'TIME ' + hhP + ':' + mmP;
+        if (subtitleEl) subtitleEl.textContent = hhP + ':00 - ' + hhP + ':' + mmP + ' - Today';
+        if (closeBtn) { closeBtn.classList.remove('hidden'); closeBtn.classList.add('inline-flex'); }
+        activeRoundFilter = function () { return rounds.filter(function (r) {
+          var t = r.pk.split(':');
+          return parseInt(t[0], 10) === hh && parseInt(t[1], 10) <= mm;
+        }); };
+        resetAndRender(activeRoundFilter());
+      }
+
+      function openStake() {
+        if (timePanel) timePanel.classList.add('hidden');
+        if (stakePanel) stakePanel.classList.remove('hidden');
+        if (input) { input.value = ''; input.focus(); }
+      }
+      function closeStake() {
+        if (stakePanel) stakePanel.classList.add('hidden');
+        closeFilter();
+      }
+      function openTime() {
+        if (stakePanel) stakePanel.classList.add('hidden');
+        if (timePanel) timePanel.classList.remove('hidden');
+        if (timeInput) { timeInput.value = ''; timeInput.focus(); }
+      }
+      function closeTime() {
+        if (timePanel) timePanel.classList.add('hidden');
+        closeFilter();
+      }
+      if (stakeToggle) stakeToggle.addEventListener('click', function () {
+        if (stakePanel && stakePanel.classList.contains('hidden')) openStake();
+        else closeStake();
+      });
+      if (stakeClose) stakeClose.addEventListener('click', closeStake);
+      if (timeToggle) timeToggle.addEventListener('click', function () {
+        if (timePanel && timePanel.classList.contains('hidden')) openTime();
+        else closeTime();
+      });
+      if (timeClose) timeClose.addEventListener('click', closeTime);
+      if (timeSearchBtn) timeSearchBtn.addEventListener('click', applyTimeFilter);
+      if (timeInput) timeInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); applyTimeFilter(); }
+      });
+
+      /* ---------- Today 10x view ---------- */
+      var todayBtn = document.getElementById('today10x-btn');
+      var closeBtn = document.getElementById('close-filter-btn');
+      var titleEl = document.getElementById('rounds-title');
+      var subtitleEl = document.getElementById('rounds-subtitle');
+
+      function openToday10x() {
+        var wasDateView = dateFilterMode === 'date';
+        dateFilterMode = 'all';
+        dateMultiplierMode = 'all';
+        if (datePickerInput) datePickerInput.value = '';
+        if (input) input.value = '';
+        if (stakePanel) stakePanel.classList.add('hidden');
+        if (timePanel) timePanel.classList.add('hidden');
+        if (titleEl) titleEl.textContent = 'TODAY 10x';
+        if (subtitleEl) subtitleEl.textContent = '10.00x - 99.99x - Today';
+        if (closeBtn) { closeBtn.classList.remove('hidden'); closeBtn.classList.add('inline-flex'); }
+        activeRoundFilter = function () { return rounds.filter(function (r) {
+          var v = parseFloat(r.mult);
+          return v >= 10 && v <= 99.99;
+        }); };
+        if (wasDateView) clearRoundsForFetch('Loading current-date rounds...');
+        else resetAndRender(activeRoundFilter());
+        loadRounds();
+      }
+
+      function closeFilter() {
+        if (gapMode) closeGapView();
+        var wasDateView = dateFilterMode === 'date';
+        dateFilterMode = 'all';
+        dateMultiplierMode = 'all';
+        if (datePickerInput) datePickerInput.value = '';
+        activeRoundFilter = function () { return rounds.slice(); };
+        var allDataOption = document.querySelector('input[name="date-result-mode"][value="all"]');
+        if (allDataOption) allDataOption.checked = true;
+        closeDatePicker();
+        if (input) input.value = '';
+        if (titleEl) titleEl.textContent = 'All Rounds';
+        if (subtitleEl) subtitleEl.textContent = 'Today';
+        if (closeBtn) { closeBtn.classList.add('hidden'); closeBtn.classList.remove('inline-flex'); }
+        if (wasDateView) clearRoundsForFetch('Loading current-date rounds...');
+        else resetAndRender(rounds.slice());
+        loadRounds();
+      }
+
+      function gapClockLabel(hour, end) {
+        var hour12 = hour % 12 || 12;
+        var suffix = hour < 12 ? 'AM' : 'PM';
+        return hour12 + (end ? ':59:59 ' : ':00 ') + suffix;
+      }
+
+      function gapGroupMarkup(group) {
+        if (!gapDataReady) return '<p class="gap-time-empty">Loading rounds...</p>';
+        if (!group.length) return '<p class="gap-time-empty">No rounds in this period.</p>';
+        return group.map(function (round, index) {
+          return roundCardMarkup(round, index);
+        }).join('');
+      }
+
+      function renderGapRounds(list, date, dataReady) {
+        if (gapRenderedDate !== date) gapExpandedGroups = {};
+        gapRenderedDate = date;
+        gapDataReady = dataReady !== false;
+        var groups = Array.from({ length: 8 }, function () { return []; });
+        list.forEach(function (round) {
+          var hour = parseInt(round.timePK.split(':')[0], 10);
+          if (isFinite(hour) && hour >= 0 && hour < 24) groups[Math.floor(hour / 3)].push(round);
+        });
+        gapRoundGroups = groups;
+
+        var html = '';
+        groups.forEach(function (group, groupIndex) {
+          var startHour = groupIndex * 3;
+          var endHour = startHour + 2;
+          var expanded = gapExpandedGroups[groupIndex] === true;
+          html += '<section class="gap-time-section"><div class="gap-time-heading"><span>'
+            + gapClockLabel(startHour, false) + ' – ' + gapClockLabel(endHour, true)
+            + '</span><button type="button" class="gap-period-view" data-gap-view-index="' + groupIndex
+            + '" aria-expanded="' + expanded + '">'
+            + (expanded ? 'Hide' : 'View') + '</button></div>'
+            + '<div class="gap-round-grid' + (expanded ? '' : ' hidden') + '" data-gap-content-index="' + groupIndex
+            + '" data-loaded="' + expanded + '">' + (expanded ? gapGroupMarkup(group) : '') + '</div></section>';
+        });
+
+        grid.innerHTML = html;
+        if (window.roundTimeDisplay) window.roundTimeDisplay.update();
+        if (window.siteLanguage) window.siteLanguage.updateGlobalTimes();
+        if (subtitleEl) subtitleEl.textContent = date;
+        if (gapDateStatus) gapDateStatus.textContent = !gapDataReady
+          ? 'Loading saved history...'
+          : (list.length ? 'Choose a time period and select View to show rounds.' : 'No rounds found for ' + date + '.');
+      }
+
+      function gapCacheKey(date) {
+        return 'gap-round-history-aviator-v1:' + date;
+      }
+
+      function readGapRounds(date) {
+        try {
+          var cached = JSON.parse(window.localStorage.getItem(gapCacheKey(date)) || 'null');
+          if (!cached || cached.date !== date || !Array.isArray(cached.items)) return null;
+          var list = cached.items.map(function (item, index) {
+            return normalizeApiRound(item, index, date);
+          }).filter(function (round) {
+            return round.date === date && round.instant !== null;
+          });
+          return mergeRoundLists([], list);
+        } catch (error) {
+          console.error('Unable to read saved Aviator GAP data for ' + date, error);
+          return null;
+        }
+      }
+
+      function saveGapRounds(date, list) {
+        try {
+          window.localStorage.setItem(gapCacheKey(date), JSON.stringify({
+            date: date,
+            items: list.map(function (round) {
+              return { round_no: round.n, round: round.multiplier, time: round.instant };
+            })
+          }));
+        } catch (error) {
+          console.error('Unable to save Aviator GAP data for ' + date, error);
+        }
+      }
+
+      function loadGapRounds(date) {
+        var today = dateTimeInPakistan(new Date()).date;
+        if (!validDate(date) || date > today) {
+          if (gapDateStatus) gapDateStatus.textContent = 'Choose a valid date up to today.';
+          return;
+        }
+        gapSelectedDate = date;
+        if (gapDateInput) gapDateInput.value = date;
+        if (titleEl) titleEl.textContent = 'GAP DATA';
+        if (subtitleEl) subtitleEl.textContent = date;
+
+        var requestId = ++gapRequestId;
+        var cachedRounds = date === today && hasSuccessfulLoad
+          ? currentDateRounds.slice()
+          : readGapRounds(date);
+        var hasCachedRounds = cachedRounds !== null;
+        if (hasCachedRounds) {
+          renderGapRounds(cachedRounds, date);
+          if (gapDateStatus) gapDateStatus.textContent = 'Saved data ready. Select View to show a period.';
+        } else {
+          renderGapRounds([], date, false);
+          if (gapDateStatus) gapDateStatus.textContent = 'Loading saved history...';
+        }
+
+        if (date === today && hasSuccessfulLoad) {
+          saveGapRounds(date, cachedRounds);
+          return;
+        }
+
+        if (gapDateApply) gapDateApply.disabled = true;
+        var query = new URLSearchParams({ game: 'aviator', date: date });
+        if (date === today) query.set('until', new Date().toISOString());
+        fetch(HISTORY_API_URL + '?' + query.toString(), { cache: 'no-store' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Request failed with status ' + response.status);
+            return response.json();
+          })
+          .then(function (payload) {
+            if (!payload || !Array.isArray(payload.items)) {
+              throw new Error('Expected an items array from /api/history');
+            }
+            var now = Date.now();
+            var roundsForDate = payload.items.map(function (item, index) {
+              return normalizeApiRound(item, index, date);
+            }).filter(function (round) {
+              return round.date === date && round.instant !== null &&
+                (date !== today || round.instant <= now);
+            });
+            roundsForDate = mergeRoundLists([], roundsForDate);
+            saveGapRounds(date, roundsForDate);
+            if (requestId !== gapRequestId || !gapMode || date !== gapSelectedDate) return;
+            renderGapRounds(roundsForDate, date);
+            if (gapDateStatus) gapDateStatus.textContent = roundsForDate.length
+              ? 'Saved data ready. Select View to show a period.'
+              : 'No rounds found for ' + date + '.';
+          })
+          .catch(function (error) {
+            console.error('Unable to load Aviator GAP data for ' + date, error);
+            if (requestId !== gapRequestId || !gapMode || date !== gapSelectedDate) return;
+            if (hasCachedRounds) {
+              if (gapDateStatus) gapDateStatus.textContent = 'Could not refresh; showing saved rounds.';
+            } else {
+              renderGapRounds([], date);
+              if (gapDateStatus) gapDateStatus.textContent = 'History could not be loaded.';
+            }
+          })
+          .then(function () {
+            if (requestId === gapRequestId && gapDateApply) gapDateApply.disabled = false;
+          });
+      }
+
+      function closeGapView() {
+        if (!gapMode) return;
+        gapMode = false;
+        gapRequestId += 1;
+        gapExpandedGroups = {};
+        if (gapDateTools) gapDateTools.classList.add('hidden');
+        if (gapDateApply) gapDateApply.disabled = false;
+        grid.classList.remove('is-gap-view');
+        if (progress) progress.classList.remove('hidden');
+        if (btn) btn.classList.remove('hidden');
+        if (gapViewBtn) {
+          gapViewBtn.classList.remove('is-action-active');
+          gapViewBtn.setAttribute('aria-pressed', 'false');
+        }
+        if (titleEl) titleEl.textContent = gapPreviousTitle || 'All Rounds';
+        if (subtitleEl) subtitleEl.textContent = gapPreviousSubtitle || 'Today';
+        resetAndRender(activeRoundFilter());
+      }
+
+      function openGapView() {
+        if (!gapDateTools || !gapDateInput) return;
+        gapMode = true;
+        gapPreviousTitle = titleEl ? titleEl.textContent : 'All Rounds';
+        gapPreviousSubtitle = subtitleEl ? subtitleEl.textContent : 'Today';
+        var today = dateTimeInPakistan(new Date()).date;
+        gapDateInput.max = today;
+        gapSelectedDate = gapSelectedDate || today;
+        gapDateInput.value = gapSelectedDate;
+        gapDateTools.classList.remove('hidden');
+        grid.classList.add('is-gap-view');
+        if (progress) progress.classList.add('hidden');
+        if (btn) btn.classList.add('hidden');
+        if (stakePanel) stakePanel.classList.add('hidden');
+        if (timePanel) timePanel.classList.add('hidden');
+        closeDatePicker();
+        closeRoundCountryMenu();
+        if (gapDateStatus) gapDateStatus.textContent = 'Loading saved history...';
+        loadGapRounds(gapSelectedDate);
+      }
+
+      if (gapViewBtn) gapViewBtn.addEventListener('click', function () {
+        if (gapMode) closeGapView();
+        else openGapView();
+      });
+      if (gapCloseBtn) gapCloseBtn.addEventListener('click', closeGapView);
+      if (gapDateApply) gapDateApply.addEventListener('click', function () {
+        if (gapDateInput) loadGapRounds(gapDateInput.value);
+      });
+
+      function publishChartHistory(list) {
+        window.liveRoundChartHistory = {
+          game: 'aviator',
+          rounds: list.map(function (round) {
+            return {
+              id: round.n,
+              date: round.date,
+              timePK: round.timePK,
+              instant: round.instant,
+              multiplier: round.multiplier
+            };
+          })
+        };
+        window.dispatchEvent(new Event('live-round-chart-history-updated'));
+      }
+
+      function saveRoundsCache(date, list) {
+        try {
+          window.localStorage.setItem(ROUNDS_CACHE_KEY, JSON.stringify({
+            date: date,
+            items: list.map(function (round) {
+              return { round_no: round.n, round: round.multiplier, time: round.instant };
+            })
+          }));
+        } catch (error) {
+          console.error('Unable to save Aviator round cache', error);
+        }
+      }
+
+      function mergeRoundLists(existingRounds, incomingRounds) {
+        var merged = new Map();
+        existingRounds.concat(incomingRounds).forEach(function (round) {
+          var key = round.date + '|' + (round.n || [round.timePK, round.mult].join('|'));
+          merged.set(key, round);
+        });
+        return Array.from(merged.values()).sort(function (first, second) {
+          return second.instant - first.instant ||
+            String(second.n).localeCompare(String(first.n), undefined, { numeric: true });
+        });
+      }
+
+      function addLiveApiRound(detail) {
+        if (!detail || detail.game !== 'aviator' || detail.roundId == null) return;
+        var today = dateTimeInPakistan(new Date()).date;
+        var incoming = normalizeApiRound({
+          round_no: detail.roundId,
+          round: detail.crashPoint,
+          time: detail.time == null ? Date.now() : detail.time
+        }, 0, today);
+        if (incoming.date !== today || incoming.instant === null) return;
+
+        var previous = currentDateRounds.find(function (round) {
+          return round.date === incoming.date && round.n === incoming.n;
+        });
+        if (previous && previous.multiplier === incoming.multiplier &&
+            previous.instant === incoming.instant) return;
+
+        currentDateRounds = mergeRoundLists(currentDateRounds, [incoming]);
+        saveRoundsCache(today, currentDateRounds);
+        saveGapRounds(today, currentDateRounds);
+        if (gapMode && gapSelectedDate === today) {
+          renderGapRounds(currentDateRounds, today);
+        }
+        dataLoaded = true;
+        loadError = false;
+        hasSuccessfulLoad = true;
+        updateStats();
+        if (dateFilterMode !== 'date' || dateFilterValue === today) {
+          rounds = currentDateRounds.slice();
+          roundsDate = today;
+          syncRounds(activeRoundFilter());
+        }
+        publishChartHistory(currentDateRounds);
+        if (statusText) statusText.textContent = 'Live round data loaded';
+      }
+
+      function restoreCachedRounds() {
+        try {
+          var cached = JSON.parse(window.localStorage.getItem(ROUNDS_CACHE_KEY) || 'null');
+          if (!cached || cached.date !== roundsDate || !Array.isArray(cached.items)) return;
+          var now = Date.now();
+          rounds = cached.items.map(function (item, index) {
+            return normalizeApiRound(item, index, cached.date);
+          }).filter(function (round) {
+            return round.date === cached.date && round.instant !== null && round.instant <= now;
+          });
+          currentDateRounds = rounds.slice();
+          dataLoaded = true;
+          loadError = false;
+          hasSuccessfulLoad = true;
+          updateStats();
+          resetAndRender(activeRoundFilter());
+          if (statusText) statusText.textContent = 'Showing cached round data';
+          publishChartHistory(rounds);
+          window.setTimeout(function () {
+            if (window.roundTimeDisplay) window.roundTimeDisplay.update();
+            if (window.siteLanguage) window.siteLanguage.updateGlobalTimes();
+          }, 0);
+        } catch (error) {
+          console.error('Unable to restore Aviator round cache', error);
+        }
+      }
+
+      function loadRounds(selectedDate) {
+        var requestDate = selectedDate || '';
+        if (requestDate && (dateFilterMode !== 'date' || requestDate !== dateFilterValue)) return;
+        pendingRoundLoad = false;
+        pendingRoundDate = '';
+        if (loadingRounds) {
+          if (!requestDate && dateFilterMode === 'date') return;
+          pendingRoundLoad = true;
+          pendingRoundDate = requestDate;
+          return;
+        }
+        loadingRounds = true;
+        var showLoading = !requestStarted && !hasSuccessfulLoad;
+        var firstSuccess = !hasSuccessfulLoad;
+        requestStarted = true;
+        if (showLoading && statusText) statusText.textContent = 'Loading live round data...';
+        if (showLoading && progress) progress.textContent = 'Loading live round data...';
+        if (showLoading && btn) {
+          btn.disabled = true;
+          btn.textContent = 'LOADING...';
+        }
+        var requestTime = new Date();
+        var currentDate = dateTimeInPakistan(requestTime).date;
+        var queryDate = requestDate || currentDate;
+        var query = new URLSearchParams({ game: 'aviator', date: queryDate });
+        if (queryDate === currentDate) query.set('until', requestTime.toISOString());
+        fetch(HISTORY_API_URL + '?' + query.toString(), { cache: 'no-store' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Request failed with status ' + response.status);
+            return response.json();
+          })
+          .then(function (payload) {
+            if (!payload || !Array.isArray(payload.items)) {
+              throw new Error('Expected an items array from /api/history');
+            }
+            if (window.siteLanguage) {
+              payload.items.forEach(function (item) {
+                window.siteLanguage.setApiTime(item.time || item.created_at || item.timestamp || item.date || item.createdAt);
+              });
+            }
+            if (requestDate && (dateFilterMode !== 'date' || requestDate !== dateFilterValue)) return;
+            var nextRounds = payload.items.map(function (item, index) {
+              return normalizeApiRound(item, index, queryDate);
+            });
+            if (queryDate === currentDate) {
+              nextRounds = nextRounds.filter(function (round) {
+                return round.date === queryDate && round.instant !== null && round.instant <= requestTime.getTime();
+              });
+              nextRounds = mergeRoundLists(currentDateRounds, nextRounds);
+            }
+            if (queryDate === currentDate) {
+              currentDateRounds = nextRounds;
+              publishChartHistory(nextRounds);
+              saveRoundsCache(queryDate, nextRounds);
+              saveGapRounds(queryDate, nextRounds);
+              if (gapMode && gapSelectedDate === queryDate) {
+                renderGapRounds(nextRounds, queryDate);
+              }
+            }
+            if (!requestDate && dateFilterMode === 'date') {
+              updateStats();
+              return;
+            }
+            var changed = nextRounds.length !== rounds.length;
+            if (!changed) {
+              for (var i = 0; i < nextRounds.length; i++) {
+                if (nextRounds[i].n !== rounds[i].n || nextRounds[i].mult !== rounds[i].mult ||
+                    nextRounds[i].date !== rounds[i].date || nextRounds[i].timePK !== rounds[i].timePK ||
+                    nextRounds[i].instant !== rounds[i].instant) {
+                  changed = true;
+                  break;
+                }
+              }
+            }
+            rounds = nextRounds;
+            roundsDate = queryDate;
+            dataLoaded = true;
+            loadError = false;
+            hasSuccessfulLoad = true;
+            updateStats();
+            if (statusText) {
+              statusText.textContent = requestDate
+                ? (rounds.length ? 'Data loaded for ' + requestDate : 'No data for ' + requestDate)
+                : (rounds.length ? 'Live round data loaded' : 'No live round data');
+            }
+            if (changed || firstSuccess || forceRenderAfterFetch) {
+              syncRounds(activeRoundFilter());
+              forceRenderAfterFetch = false;
+            }
+          })
+          .catch(function (error) {
+            console.error('Unable to load Aviator rounds', error);
+            if ((requestDate && (dateFilterMode !== 'date' || requestDate !== dateFilterValue)) ||
+                (!requestDate && dateFilterMode === 'date')) return;
+            if (requestDate) {
+              loadError = true;
+              dataLoaded = true;
+              rounds = [];
+              updateStats();
+              if (statusText) statusText.textContent = 'Unable to load data for ' + requestDate;
+              resetAndRender([]);
+            } else if (!hasSuccessfulLoad) {
+              loadError = true;
+              dataLoaded = true;
+              if (statusText) statusText.textContent = 'Unable to load live round data';
+              updateStats();
+              resetAndRender([]);
+            } else if (statusText) {
+              statusText.textContent = 'Unable to refresh live round data; showing last data';
+              if (!rounds.length) {
+                loadError = true;
+                dataLoaded = true;
+                resetAndRender([]);
+              }
+            }
+          })
+          .then(function () {
+            loadingRounds = false;
+            if (pendingRoundLoad) {
+              var nextDate = pendingRoundDate;
+              pendingRoundLoad = false;
+              pendingRoundDate = '';
+              loadRounds(nextDate || undefined);
+            }
+          });
+      }
+
+      if (todayBtn) todayBtn.addEventListener('click', openToday10x);
+      if (closeBtn) closeBtn.addEventListener('click', closeFilter);
+
+      var loadingRounds = false;
+      var pendingRoundLoad = false;
+      var pendingRoundDate = '';
+      var forceRenderAfterFetch = false;
+      var requestStarted = false;
+      var hasSuccessfulLoad = false;
+      restoreCachedRounds();
+      window.addEventListener('live-api-round', function (event) { addLiveApiRound(event.detail); });
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) loadRounds();
+      });
+      window.addEventListener('pageshow', function () {
+        if (!document.hidden) loadRounds();
+      });
+      loadRounds();
+    })();
+
+    /* ---------- Flowing background light trails ---------- */
+    (function () {
+      var canvas = document.getElementById('light-trails-canvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = 0, h = 0;
+      var trails = [];
+      var colors = ['244,114,182', '139,92,246', '56,189,248', '192,132,252'];
+
+      function resize() {
+        w = canvas.clientWidth; h = canvas.clientHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function makeTrail() {
+        var fromLeft = Math.random() > 0.5;
+        return {
+          x: fromLeft ? -60 : w + 60,
+          y: Math.random() * h,
+          vx: (fromLeft ? 1 : -1) * (0.5 + Math.random() * 0.9),
+          vy: (Math.random() - 0.5) * 0.5,
+          len: 80 + Math.random() * 160,
+          width: 0.6 + Math.random() * 1.8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.12 + Math.random() * 0.35
+        };
+      }
+      function step() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        for (var i = 0; i < trails.length; i++) {
+          var t = trails[i];
+          t.x += t.vx; t.y += t.vy;
+          var tailX = t.x - t.vx * t.len;
+          var tailY = t.y - t.vy * t.len;
+          var grad = ctx.createLinearGradient(t.x, t.y, tailX, tailY);
+          grad.addColorStop(0, 'rgba(' + t.color + ',' + t.alpha + ')');
+          grad.addColorStop(1, 'rgba(' + t.color + ',0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = t.width;
+          ctx.beginPath();
+          ctx.moveTo(t.x, t.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+          if (t.x < -120 || t.x > w + 120 || t.y < -80 || t.y > h + 80) trails[i] = makeTrail();
+        }
+        requestAnimationFrame(step);
+      }
+      resize();
+      for (var k = 0; k < 22; k++) trails.push(makeTrail());
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(step);
+    })();
+
+    /* ---------- Log out ---------- */
+    (function () {
+      var btn = document.getElementById('logout-btn');
+      if (!btn) return;
+      btn.addEventListener('click', async function () {
+        try {
+          var response = await fetch('/api/membership/logout', { method: 'POST' });
+          if (!response.ok) throw new Error('Logout failed.');
+          localStorage.removeItem('mrPinkLoggedIn');
+          window.location.href = 'index.html';
+        } catch (error) {
+          console.error('Logout failed:', error);
+          window.alert('Logout failed. Please try again.');
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var countries = [
+        { code: 'PK', name: 'Pakistan', timeZone: 'Asia/Karachi' },
+        { code: 'IN', name: 'India', timeZone: 'Asia/Kolkata' },
+        { code: 'US', name: 'USA', aliases: 'United States America', timeZone: 'America/New_York' },
+        { code: 'GB', name: 'UK', aliases: 'United Kingdom Great Britain', timeZone: 'Europe/London' },
+        { code: 'AE', name: 'UAE', aliases: 'United Arab Emirates', timeZone: 'Asia/Dubai' },
+        { code: 'BD', name: 'Bangladesh', timeZone: 'Asia/Dhaka' },
+        { code: 'CA', name: 'Canada', timeZone: 'America/Toronto' },
+        { code: 'AU', name: 'Australia', timeZone: 'Australia/Sydney' },
+        { code: 'SA', name: 'Saudi Arabia', timeZone: 'Asia/Riyadh' },
+        { code: 'TR', name: 'Turkey', timeZone: 'Europe/Istanbul' },
+        { code: 'CN', name: 'China', timeZone: 'Asia/Shanghai' },
+        { code: 'JP', name: 'Japan', timeZone: 'Asia/Tokyo' },
+        { code: 'SG', name: 'Singapore', timeZone: 'Asia/Singapore' },
+        { code: 'ZA', name: 'South Africa', timeZone: 'Africa/Johannesburg' },
+        { code: 'BR', name: 'Brazil', timeZone: 'America/Sao_Paulo' },
+        { code: 'DE', name: 'Germany', timeZone: 'Europe/Berlin' },
+        { code: 'FR', name: 'France', timeZone: 'Europe/Paris' },
+        { code: 'RU', name: 'Russia', timeZone: 'Europe/Moscow' },
+        { code: 'NP', name: 'Nepal', timeZone: 'Asia/Kathmandu' },
+        { code: 'ID', name: 'Indonesia', timeZone: 'Asia/Jakarta' },
+        { code: 'PH', name: 'Philippines', timeZone: 'Asia/Manila' },
+        { code: 'NZ', name: 'New Zealand', timeZone: 'Pacific/Auckland' },
+        { code: 'EG', name: 'Egypt', timeZone: 'Africa/Cairo' },
+        { code: 'NG', name: 'Nigeria', timeZone: 'Africa/Lagos' },
+        { code: 'MX', name: 'Mexico', timeZone: 'America/Mexico_City' }
+      ];
+      var button = document.getElementById('round-country-button');
+      var label = document.getElementById('round-country-label');
+      var menu = document.getElementById('round-country-menu');
+      var search = document.getElementById('round-country-search');
+      var options = document.getElementById('round-country-options');
+      if (!button || !label || !menu || !search || !options) return;
+
+      var selectedCode = localStorage.getItem('roundTimeCountry') || 'PK';
+      if (!countries.some(function (country) { return country.code === selectedCode; })) selectedCode = 'PK';
+
+      var timeZoneLabels = {
+        PK: 'PKT',
+        IN: 'IST',
+        AE: 'GST',
+        BD: 'BST',
+        SA: 'AST',
+        TR: 'TRT',
+        CN: 'CST',
+        JP: 'JST',
+        SG: 'SGT',
+        ZA: 'SAST',
+        RU: 'MSK',
+        NP: 'NPT',
+        ID: 'WIB',
+        PH: 'PHT',
+        NG: 'WAT'
+      };
+
+      function getSelectedCountry() {
+        return countries.find(function (country) { return country.code === selectedCode; }) || countries[0];
+      }
+
+      function closeMenu() {
+        menu.classList.add('hidden');
+        button.setAttribute('aria-expanded', 'false');
+      }
+
+      function updateRoundTimes() {
+        var timeZone = getSelectedCountry().timeZone;
+        var timeFormatter = new Intl.DateTimeFormat('en-GB', {
+          timeZone: timeZone,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hourCycle: 'h23'
+        });
+        var zoneFormatter = new Intl.DateTimeFormat('en-US', { timeZone: timeZone, timeZoneName: 'short' });
+        document.querySelectorAll('.round-pill-global-time[data-round-time]').forEach(function (element) {
+          var timestamp = Number(element.getAttribute('data-round-time'));
+          if (!Number.isFinite(timestamp)) return;
+          var date = new Date(timestamp);
+          var zonePart = zoneFormatter.formatToParts(date).find(function (part) { return part.type === 'timeZoneName'; });
+          var zoneLabel = timeZoneLabels[selectedCode] || (zonePart ? zonePart.value : '');
+          element.textContent = timeFormatter.format(date) + (zoneLabel ? ' ' + zoneLabel : '');
+        });
+      }
+
+      function renderOptions(query) {
+        var normalizedQuery = query.trim().toLocaleLowerCase();
+        var matches = countries.filter(function (country) {
+          var searchableName = (country.name + ' ' + (country.aliases || '')).toLocaleLowerCase();
+          return searchableName.indexOf(normalizedQuery) !== -1;
+        });
+        options.innerHTML = '';
+        if (!matches.length) {
+          var emptyMessage = document.createElement('div');
+          emptyMessage.className = 'round-country-empty';
+          emptyMessage.textContent = 'No countries found';
+          options.appendChild(emptyMessage);
+          return;
+        }
+        matches.forEach(function (country) {
+          var option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'round-country-option';
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', String(country.code === selectedCode));
+          option.setAttribute('data-round-country', country.code);
+          option.textContent = country.name;
+          options.appendChild(option);
+        });
+      }
+
+      label.textContent = getSelectedCountry().name;
+      renderOptions('');
+      updateRoundTimes();
+
+      button.addEventListener('click', function (event) {
+        event.stopPropagation();
+        var isOpen = !menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', isOpen);
+        button.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen) {
+          search.value = '';
+          renderOptions('');
+          search.focus();
+        }
+      });
+      search.addEventListener('input', function () { renderOptions(search.value); });
+      menu.addEventListener('click', function (event) { event.stopPropagation(); });
+      options.addEventListener('click', function (event) {
+        var option = event.target.closest('button[data-round-country]');
+        if (!option) return;
+        selectedCode = option.getAttribute('data-round-country');
+        localStorage.setItem('roundTimeCountry', selectedCode);
+        label.textContent = getSelectedCountry().name;
+        closeMenu();
+        updateRoundTimes();
+      });
+      document.addEventListener('click', function (event) {
+        if (!menu.contains(event.target) && !button.contains(event.target)) closeMenu();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeMenu();
+      });
+      window.roundTimeDisplay = {
+        update: updateRoundTimes,
+        closeMenu: closeMenu
+      };
+    })();
+  </script>
+  <script>
+    (function () {
+      const API_URL = window.location.protocol === 'file:'
+        ? 'http://localhost:3000/api/aviator'
+        : '/api/aviator';
+      const GAME_KEY = 'aviator';
+      const STORAGE_KEY = 'live-screen-last-round-aviator';
+      const CANDLE_STORAGE_KEY = 'live-screen-candles-aviator-v1';
+      const POLL_INTERVAL_MS = 1000;
+      const CRASH_HOLD_MS = 1000;
+      const screen = document.getElementById('live-flight-screen');
+      const status = document.getElementById('live-flight-status');
+      const multiplier = document.getElementById('live-flight-multiplier');
+      const caption = document.getElementById('live-flight-caption');
+      const candlesLayer = document.getElementById('live-flight-candles');
+      if (!screen || !status || !multiplier || !caption || !candlesLayer) return;
+
+      let lastRoundId = window.localStorage.getItem(STORAGE_KEY) || null;
+      let requestInFlight = false;
+      let flightActive = false;
+      let animationFrame = 0;
+      let crashTimer = 0;
+      const queuedRounds = [];
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const CHART_RIGHT = 976;
+      const CHART_HEIGHT = 400;
+      const FIRST_CANDLE_X = 48;
+      const CANDLE_WIDTH = 26;
+      const CANDLE_GAP = 22;
+      const CANDLE_SPACING = CANDLE_WIDTH + CANDLE_GAP;
+      const MAX_VISIBLE_CANDLES = Math.floor((CHART_RIGHT - CANDLE_WIDTH / 2 - FIRST_CANDLE_X) / CANDLE_SPACING) + 1;
+      const MAX_STORED_CANDLES = 1000;
+      const LABEL_FONT_SIZE = 10;
+      const LABEL_PADDING_X = 5;
+      const LABEL_PADDING_Y = 2;
+      const LABEL_HEIGHT = LABEL_FONT_SIZE + LABEL_PADDING_Y * 2;
+      const LABEL_MIN_GAP = 6;
+      let chartScale = Math.log(10);
+      let nextCandleX = FIRST_CANDLE_X;
+      let chartRounds = [];
+      let chartCandles = [];
+
+      function resetFlight(state, message, captionMessage) {
+        if (animationFrame) window.cancelAnimationFrame(animationFrame);
+        if (crashTimer) window.clearTimeout(crashTimer);
+        animationFrame = 0;
+        crashTimer = 0;
+        flightActive = false;
+        screen.dataset.state = state;
+        status.textContent = message;
+        caption.textContent = captionMessage;
+      }
+
+      function releaseRoundHistory(roundId) {
+        if (roundId != null) window.liveRoundLastId = String(roundId);
+        if (window.liveRoundHistoryReady) return;
+        window.liveRoundHistoryReady = true;
+        window.dispatchEvent(new Event('live-round-history-ready'));
+      }
+
+      function waitForApi() {
+        queuedRounds.length = 0;
+        window.liveRoundSyncAvailable = false;
+        releaseRoundHistory(window.liveRoundLastId);
+        resetFlight('waiting-api', 'WAITING FOR API...', 'Waiting for live API data.');
+      }
+
+      function waitForNextRound() {
+        resetFlight('waiting', 'WAITING FOR NEXT ROUND...', 'Waiting for the next API round.');
+      }
+
+      function getRoundList(payload) {
+        if (Array.isArray(payload)) return payload;
+        if (!payload || typeof payload !== 'object') throw new Error('Invalid rounds API response');
+        if (Array.isArray(payload.items)) return payload.items;
+        if (Array.isArray(payload.rounds)) return payload.rounds;
+        if (Array.isArray(payload.history)) return payload.history;
+        if (Array.isArray(payload.data)) return payload.data;
+        return [payload];
+      }
+
+      async function fetchLatestRound() {
+        const response = await fetch(API_URL, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Rounds API request failed (' + response.status + ')');
+        const payload = await response.json();
+        const rounds = getRoundList(payload);
+        if (!rounds.length) return null;
+
+        const item = rounds[0];
+        const rawRoundId = item && (item.round_id ?? item.round_no ?? item.id ?? item.hash ?? item.uuid ?? item.period);
+        const rawCrashPoint = item && (item.crash_point ?? item.multiplier ?? item.round ?? item.crash ?? item.odds ?? item.coef ?? item.value);
+        const crashPoint = Number(rawCrashPoint);
+        if (rawRoundId == null || String(rawRoundId).trim() === '' || !Number.isFinite(crashPoint) || crashPoint < 1) {
+          throw new Error('Latest API item is missing a valid round id or crash point');
+        }
+        const decimalPart = String(rawCrashPoint).trim().match(/\.(\d+)/);
+        const precision = Math.min(8, Math.max(2, decimalPart ? decimalPart[1].length : 0));
+        return {
+          roundId: String(rawRoundId),
+          crashPoint: crashPoint,
+          crashLabel: crashPoint.toFixed(precision),
+          time: item.time ?? item.created_at ?? item.createdAt ?? item.timestamp ?? item.date ?? Date.now()
+        };
+      }
+
+      function chartY(value) {
+        const ratio = Math.max(0, Math.min(1, Math.log(Math.max(1, value)) / chartScale));
+        return 360 - ratio * 310;
+      }
+
+      function candleColorClass(value) {
+        if (value >= 10) return 'live-candle-pink';
+        if (value >= 2) return 'live-candle-purple';
+        return 'live-candle-blue';
+      }
+
+      function updateCandle(candle, closeValue, label) {
+        const openY = chartY(candle.openValue);
+        const closeY = chartY(closeValue);
+        const top = Math.min(openY, closeY);
+        const bottom = Math.max(openY, closeY);
+        const bodyHeight = Math.max(6, bottom - top);
+        const bodyY = (top + bottom - bodyHeight) / 2;
+        const bodyBottom = bodyY + bodyHeight;
+        const wickTop = Math.max(18, bodyY - 12);
+        const wickBottom = Math.min(390, Math.max(bodyBottom, chartY(1)));
+        candle.labelSide = closeValue < candle.openValue ? 'below' : 'above';
+        const direction = closeValue < candle.openValue ? 'falling' : 'rising';
+        candle.chartTop = wickTop;
+        candle.chartBottom = wickBottom;
+        candle.closeValue = closeValue;
+        candle.group.setAttribute('class', 'live-candle ' + candleColorClass(closeValue) +
+          ' is-' + direction + (candle.isLive ? ' is-live' : '') + (candle.animateOnRender ? ' is-entering' : ''));
+        candle.upperWick.setAttribute('y1', wickTop.toFixed(2));
+        candle.upperWick.setAttribute('y2', bodyY.toFixed(2));
+        candle.lowerWick.setAttribute('y1', bodyBottom.toFixed(2));
+        candle.lowerWick.setAttribute('y2', wickBottom.toFixed(2));
+        candle.body.setAttribute('y', bodyY.toFixed(2));
+        candle.body.setAttribute('height', bodyHeight.toFixed(2));
+        candle.label.textContent = label;
+        const measuredTextWidth = candle.label.getComputedTextLength();
+        const textWidth = Number.isFinite(measuredTextWidth) && measuredTextWidth > 0
+          ? measuredTextWidth
+          : label.length * 6;
+        candle.labelWidth = Math.ceil(textWidth + LABEL_PADDING_X * 2);
+        candle.labelBaseTop = candle.labelSide === 'below'
+          ? Math.min(CHART_HEIGHT - LABEL_HEIGHT - 2, wickBottom + LABEL_MIN_GAP)
+          : Math.max(2, wickTop - LABEL_HEIGHT - LABEL_MIN_GAP);
+        layoutCandleLabels();
+      }
+
+      function layoutCandleLabels() {
+        chartCandles.forEach(function (candle, index) {
+          let labelTop = candle.labelBaseTop;
+          let attempts = 0;
+          while (attempts < chartCandles.length) {
+            const labelLeft = candle.x - candle.labelWidth / 2;
+            const labelRight = candle.x + candle.labelWidth / 2;
+            const collidesWithCandle = chartCandles.some(function (other) {
+              if (other === candle) return false;
+              const candleLeft = other.x - CANDLE_WIDTH / 2 - LABEL_MIN_GAP;
+              const candleRight = other.x + CANDLE_WIDTH / 2 + LABEL_MIN_GAP;
+              const horizontalOverlap = labelLeft < candleRight && labelRight > candleLeft;
+              const verticalOverlap = labelTop < other.chartBottom && labelTop + LABEL_HEIGHT > other.chartTop;
+              return horizontalOverlap && verticalOverlap;
+            });
+            const collidesWithLabel = chartCandles.slice(0, index).some(function (previous) {
+              const horizontalOverlap = Math.abs(candle.x - previous.x) <
+                (candle.labelWidth + previous.labelWidth) / 2 + LABEL_MIN_GAP;
+              const verticalOverlap = labelTop < previous.labelTop + LABEL_HEIGHT + LABEL_MIN_GAP &&
+                labelTop + LABEL_HEIGHT + LABEL_MIN_GAP > previous.labelTop;
+              return horizontalOverlap && verticalOverlap;
+            });
+            if (!collidesWithCandle && !collidesWithLabel) break;
+            labelTop += (candle.labelSide === 'below' ? 1 : -1) * (LABEL_HEIGHT + LABEL_MIN_GAP);
+            attempts += 1;
+          }
+          candle.labelTop = labelTop;
+          candle.labelBackground.setAttribute('x', (-candle.labelWidth / 2).toFixed(2));
+          candle.labelBackground.setAttribute('y', labelTop.toFixed(2));
+          candle.labelBackground.setAttribute('width', String(candle.labelWidth));
+          candle.labelBackground.setAttribute('height', String(LABEL_HEIGHT));
+          candle.label.setAttribute('y', (labelTop + LABEL_HEIGHT / 2).toFixed(2));
+        });
+      }
+
+      function createCandle(openValue, isLatest, animate) {
+        const group = document.createElementNS(SVG_NS, 'g');
+        const upperWick = document.createElementNS(SVG_NS, 'line');
+        const lowerWick = document.createElementNS(SVG_NS, 'line');
+        const body = document.createElementNS(SVG_NS, 'rect');
+        const labelBackground = document.createElementNS(SVG_NS, 'rect');
+        const label = document.createElementNS(SVG_NS, 'text');
+        const x = nextCandleX;
+        const candle = { x: x, openValue: openValue, closeValue: openValue, group: group, upperWick: upperWick, lowerWick: lowerWick, body: body, labelBackground: labelBackground, label: label, labelWidth: 0, labelTop: 0, labelBaseTop: 0, labelSide: 'above', isLive: isLatest, animateOnRender: animate };
+
+        group.setAttribute('class', 'live-candle live-candle-blue' + (isLatest ? ' is-live' : ''));
+        group.setAttribute('transform', 'translate(' + x.toFixed(2) + ' 0)');
+        upperWick.setAttribute('class', 'live-candle-wick');
+        upperWick.setAttribute('x1', '0');
+        upperWick.setAttribute('x2', '0');
+        lowerWick.setAttribute('class', 'live-candle-wick');
+        lowerWick.setAttribute('x1', '0');
+        lowerWick.setAttribute('x2', '0');
+        body.setAttribute('class', 'live-candle-body');
+        body.setAttribute('x', String(-CANDLE_WIDTH / 2));
+        body.setAttribute('width', String(CANDLE_WIDTH));
+        body.setAttribute('rx', '5');
+        body.setAttribute('ry', '5');
+        labelBackground.setAttribute('class', 'live-candle-label-bg');
+        labelBackground.setAttribute('rx', '5');
+        labelBackground.setAttribute('ry', '5');
+        label.setAttribute('class', 'live-candle-label');
+        label.setAttribute('x', '0');
+        label.setAttribute('text-anchor', 'middle');
+        group.appendChild(upperWick);
+        group.appendChild(lowerWick);
+        group.appendChild(body);
+        group.appendChild(labelBackground);
+        group.appendChild(label);
+        candlesLayer.appendChild(group);
+        chartCandles.push(candle);
+        nextCandleX += CANDLE_SPACING;
+        return candle;
+      }
+
+      function normalizeChartRound(round) {
+        if (!round || typeof round !== 'object') return null;
+        const value = Number(round.multiplier ?? round.round);
+        const instant = round.instant == null ? NaN : Number(round.instant);
+        if (!Number.isFinite(value) || value < 1 || !Number.isFinite(instant)) return null;
+        const date = String(round.date || '');
+        const id = String(round.id == null ? '' : round.id);
+        const timePK = String(round.timePK || '');
+        const key = (id ? [date, id] : [date, timePK, value]).join('|');
+        return {
+          key: key,
+          id: id,
+          date: date,
+          timePK: timePK,
+          instant: instant,
+          multiplier: value,
+          label: value.toFixed(2) + 'x'
+        };
+      }
+
+      function compareChartRounds(first, second) {
+        return first.instant - second.instant ||
+          first.key.localeCompare(second.key, undefined, { numeric: true });
+      }
+
+      function normalizeChartRounds(rounds) {
+        const uniqueRounds = new Map();
+        rounds.forEach(function (round) {
+          const normalized = normalizeChartRound(round);
+          if (normalized) uniqueRounds.set(normalized.key, normalized);
+        });
+        return Array.from(uniqueRounds.values()).sort(compareChartRounds);
+      }
+
+      function loadSavedChartRounds() {
+        try {
+          const saved = window.localStorage.getItem(CANDLE_STORAGE_KEY);
+          if (!saved) return [];
+          const rounds = JSON.parse(saved);
+          if (!Array.isArray(rounds)) throw new Error('Saved chart history is not an array');
+          return normalizeChartRounds(rounds).slice(-MAX_STORED_CANDLES);
+        } catch (error) {
+          console.error('Unable to restore Aviator chart history', error);
+          return [];
+        }
+      }
+
+      function saveChartRounds() {
+        try {
+          window.localStorage.setItem(CANDLE_STORAGE_KEY, JSON.stringify(chartRounds));
+        } catch (error) {
+          console.error('Unable to save Aviator chart history', error);
+        }
+      }
+
+      function renderChartRounds(animatedKeys) {
+        while (candlesLayer.firstChild) candlesLayer.removeChild(candlesLayer.firstChild);
+        chartCandles = [];
+        nextCandleX = FIRST_CANDLE_X;
+        animatedKeys = animatedKeys || new Set();
+        const firstVisible = Math.max(0, chartRounds.length - MAX_VISIBLE_CANDLES);
+        let openValue = firstVisible ? chartRounds[firstVisible - 1].multiplier : 1;
+        const highestVisibleValue = chartRounds.slice(firstVisible).reduce(function (highest, round) {
+          return Math.max(highest, round.multiplier);
+        }, openValue);
+        chartScale = Math.log(Math.max(10, highestVisibleValue * 1.05));
+        for (let index = firstVisible; index < chartRounds.length; index += 1) {
+          const round = chartRounds[index];
+          const candle = createCandle(openValue, index === chartRounds.length - 1, animatedKeys.has(round.key));
+          updateCandle(candle, round.multiplier, round.label);
+          openValue = round.multiplier;
+        }
+      }
+
+      function syncChartHistory(rounds) {
+        const incoming = normalizeChartRounds(rounds);
+        const merged = new Map(chartRounds.map(function (round) { return [round.key, round]; }));
+        const addedKeys = new Set();
+        incoming.forEach(function (round) {
+          if (!merged.has(round.key)) addedKeys.add(round.key);
+          merged.set(round.key, round);
+        });
+        const nextRounds = Array.from(merged.values()).sort(compareChartRounds).slice(-MAX_STORED_CANDLES);
+        const changed = nextRounds.length !== chartRounds.length || nextRounds.some(function (round, index) {
+          const previous = chartRounds[index];
+          return !previous || round.key !== previous.key || round.multiplier !== previous.multiplier;
+        });
+        if (!changed) return;
+        chartRounds = nextRounds;
+        saveChartRounds();
+        renderChartRounds(addedKeys);
+      }
+
+      function handleChartHistoryUpdate() {
+        const history = window.liveRoundChartHistory;
+        if (history && history.game === GAME_KEY && Array.isArray(history.rounds)) {
+          syncChartHistory(history.rounds);
+        }
+      }
+
+      chartRounds = loadSavedChartRounds();
+      renderChartRounds();
+      window.addEventListener('live-round-chart-history-updated', handleChartHistoryUpdate);
+      handleChartHistoryUpdate();
+
+      function showCrash(round) {
+        screen.dataset.state = 'crashed';
+        status.textContent = 'FLEW AWAY @ ' + round.crashLabel + 'x';
+        multiplier.textContent = round.crashLabel + 'x';
+        caption.textContent = 'API crash point: ' + round.crashLabel + 'x';
+        crashTimer = window.setTimeout(function () {
+          crashTimer = 0;
+          releaseRoundHistory(round.roundId);
+          resetFlight('waiting', 'WAITING FOR NEXT ROUND...', 'Waiting for the next API round.');
+          if (queuedRounds.length) startFlight(queuedRounds.shift());
+        }, CRASH_HOLD_MS);
+      }
+
+      function startFlight(round) {
+        window.liveRoundHistoryReady = false;
+        flightActive = true;
+        screen.dataset.state = 'flying';
+        status.textContent = 'ROUND IN PROGRESS...';
+        multiplier.textContent = '1.00x';
+        caption.textContent = 'API round ' + round.roundId;
+
+        const duration = Math.min(3800, Math.max(1800, 1200 + Math.log(round.crashPoint) * 1200));
+        let startedAt = null;
+        function animate(timestamp) {
+          if (startedAt === null) startedAt = timestamp;
+          const progress = Math.min(1, (timestamp - startedAt) / duration);
+          const value = 1 + (round.crashPoint - 1) * progress;
+          const valueLabel = progress === 1 ? round.crashLabel + 'x' : value.toFixed(2) + 'x';
+          multiplier.textContent = valueLabel;
+          if (progress < 1) {
+            animationFrame = window.requestAnimationFrame(animate);
+            return;
+          }
+          animationFrame = 0;
+          showCrash(round);
+        }
+        animationFrame = window.requestAnimationFrame(animate);
+      }
+
+      function onNewRound(round, animateFlight) {
+        window.dispatchEvent(new CustomEvent('live-api-round', {
+          detail: {
+            game: GAME_KEY,
+            roundId: round.roundId,
+            crashPoint: round.crashPoint,
+            time: round.time
+          }
+        }));
+        if (!animateFlight) return;
+        if (flightActive) queuedRounds.push(round);
+        else startFlight(round);
+      }
+
+      async function pollLatestRound() {
+        if (requestInFlight) return;
+        requestInFlight = true;
+        try {
+          const round = await fetchLatestRound();
+          if (!round) {
+            waitForApi();
+            return;
+          }
+          window.liveRoundSyncAvailable = true;
+          if (lastRoundId === null) {
+            lastRoundId = round.roundId;
+            window.localStorage.setItem(STORAGE_KEY, lastRoundId);
+            onNewRound(round, false);
+            releaseRoundHistory(round.roundId);
+            waitForNextRound();
+            return;
+          }
+          if (round.roundId === lastRoundId) {
+            if (!flightActive) {
+              if (!window.liveRoundHistoryReady) releaseRoundHistory(round.roundId);
+              waitForNextRound();
+            }
+            return;
+          }
+          lastRoundId = round.roundId;
+          window.localStorage.setItem(STORAGE_KEY, lastRoundId);
+          onNewRound(round, true);
+        } catch (error) {
+          console.error('Unable to fetch latest Aviator round', error);
+          waitForApi();
+        } finally {
+          requestInFlight = false;
+        }
+      }
+
+      waitForNextRound();
+      pollLatestRound();
+      window.setInterval(pollLatestRound, POLL_INTERVAL_MS);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) pollLatestRound();
+      });
+      window.addEventListener('pageshow', pollLatestRound);
+    })();
+  </script>
+</body>
+</html>

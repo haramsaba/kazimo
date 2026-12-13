@@ -1,0 +1,87 @@
+html,
+body {
+  background: #05050a !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+header,
+main,
+section,
+.game-sticky-header,
+.game-page-shell,
+.rounds-panel,
+.aviator-game-card,
+.luckyjet-game-card,
+#mobile-nav-drawer,
+#date-filter-popup,
+#language-selector-menu,
+#stake-panel,
+#min100x-panel,
+#time-panel,
+#auth-modal > div:last-child {
+  background: #090915 !important;
+  background-image: none !important;
+}
+
+[class*="bg-[#"],
+[class*="bg-black"] {
+  background: #090915 !important;
+  background-image: none !important;
+}
+
+[class~="bg-indigo-600/20"],
+#light-trails-canvas {
+  display: none !important;
+}
+
+.text-white,
+[class*="text-white/"] {
+  color: #ffffff !important;
+}
+
+button.bg-gradient-to-b,
+button.pill-hot-pink,
+button.round-card {
+  color: #ffffff !important;
+}
+
+[class*="border-white/"] {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+[class*="placeholder-white"]::placeholder {
+  color: rgba(255, 255, 255, 0.45) !important;
+  opacity: 1;
+}
+
+input {
+  color-scheme: dark !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: none !important;
+}
+
+.brand-hero-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lucky-brand {
+  color: #39c9ff;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(10px, 2.5vw, 15px);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  white-space: nowrap;
+  text-shadow: 0 0 5px #00bfff, 0 0 14px rgba(0, 153, 255, 0.8);
+}
+
+.lucky-brand .brand-cross {
+  color: #ff1744;
+  text-shadow: 0 0 5px #ff1744, 0 0 14px rgba(255, 23, 68, 0.8);
+}

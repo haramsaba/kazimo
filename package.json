@@ -1,0 +1,20 @@
+{
+  "name": "mr-pink-static-site",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:index-css": "tailwindcss -i index-tailwind.input.css -o index-tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "multer": "^2.5.0"
+  }
+}

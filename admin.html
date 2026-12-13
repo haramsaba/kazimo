@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | MR,PINK X NAAZ10x</title>
+  <link rel="stylesheet" href="/membership.css">
+  <link rel="stylesheet" href="/white-theme.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header><a href="/">BACK</a><span class="lucky-brand">MR,PINK <span class="brand-cross">X</span> NAAZ10x</span><button id="logout" type="button" class="hidden">LOG OUT</button></header>
+  <main>
+    <h1>Admin Panel</h1>
+    <p id="message" class="status" role="status" aria-live="polite"></p>
+    <form id="login" class="panel stack">
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <button class="primary" type="submit">Admin Sign In</button>
+    </form>
+    <div id="dashboard" class="hidden">
+      <section class="panel"><div class="row"><h2>Pending Payments</h2><button id="refresh" type="button">Refresh</button></div><div id="payments" class="stack"></div></section>
+      <section id="settings" class="panel hidden">
+        <h2>Plan Prices</h2>
+        <div id="plan-settings" class="stack"></div>
+        <form id="rate-form" class="row"><label>INR to PKR rate<input id="rate" type="number" min="0.0001" step="0.0001" required></label><button type="submit">Save Rate</button></form>
+      </section>
+      <section id="user-section" class="panel hidden"><h2>Users and Device Reset</h2><div id="users" class="stack"></div></section>
+    </div>
+  </main>
+</body>
+</html>

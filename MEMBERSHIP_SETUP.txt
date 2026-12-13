@@ -1,0 +1,69 @@
+MEMBERSHIP SETUP
+
+Important: The membership system requires the Express server and Supabase setup.
+Opening the HTML files directly will not enable login or payments.
+
+1. BACK UP FIRST
+   membership-schema.sql DELETES ALL EXISTING DATA in public.users,
+   public.payments, public.admins and public.plans before recreating them.
+   It does not delete auth.users or intentionally change other tables. It uses
+   DROP without CASCADE, so it will fail rather than delete unrelated dependencies.
+   Back up and review the script before running it in the Supabase SQL Editor.
+   This migration has been syntax-checked, but not executed on your project.
+
+2. SUPABASE CONFIGURATION
+   In Authentication settings disable email confirmation, as requested.
+   Create a PRIVATE Storage bucket named payment-receipts (or use the name set
+   in MEMBERSHIP_RECEIPT_BUCKET). Inspect existing Storage policies: none may
+   grant anonymous or ordinary authenticated users read access to these receipts.
+   A private bucket alone does not override an overly permissive Storage policy.
+
+3. SERVER CONFIGURATION
+   Add the values from .env.example to your existing .env without replacing
+   the existing live-round settings. The example contains the supplied project
+   URL and publishable key. Obtain a secret API key or legacy
+   service_role JWT from the Supabase dashboard and set it locally as
+   MEMBERSHIP_SERVICE_ROLE_KEY. Never put this key in HTML, source control,
+   client-side JavaScript, or a chat message.
+   For local HTTP testing, omit NODE_ENV=production and set PUBLIC_BASE_URL to
+   the exact local origin, such as http://localhost:3000. In production use HTTPS,
+   NODE_ENV=production and the exact HTTPS website origin. Do not expose the
+   backend over HTTP in production. Keep the existing live-round environment
+   variables unchanged.
+
+4. START AND CREATE THE FIRST SUPER ADMIN
+   Run npm start and open the server URL, not a file:// URL. Sign up using a
+   strong password. Then run the following in the Supabase SQL Editor, replacing
+   the example email with that account's actual email:
+
+   INSERT INTO public.admins (user_id, role)
+   SELECT id, 'super_admin' FROM public.users WHERE email = 'admin@example.com'
+   ON CONFLICT (user_id) DO UPDATE SET role = EXCLUDED.role;
+
+   Check that one row was inserted or updated. To add a normal admin, the person
+   must first sign up; use the same SQL with their email and role 'admin'.
+   Open /admin on your website to review pending payments. Only super admins
+   can change prices, the INR-to-PKR rate, or reset devices.
+
+5. TELEGRAM (OPTIONAL)
+   Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID locally and restart the server.
+   As agreed, notifications say only "New payment pending"; customer details
+   and screenshot links are not sent to Telegram.
+
+6. BEFORE GOING LIVE
+   Test signup, device reset, payment upload, approval, expiry, and receipt
+   viewing with test accounts in your own project. Browser device locks can be
+   copied or cleared and are not hardware security. With email confirmation
+   disabled, ownership of an email address is not verified.
+   Website routes protect the full history, but that protection can be bypassed
+   if the existing live-round database tables allow direct public reads. Their
+   permissions have not been verified or changed. Check those tables' grants
+   and RLS before relying on paid access; changes require separate approval.
+   The external live-round feed is also independently accessible to anyone who
+   knows its URL, so website access control cannot protect that feed itself.
+
+Local automated checks: node --test tests\membership.test.js tests\server.test.js
+
+If Supabase rejects MEMBERSHIP_PUBLISHABLE_KEY, copy the publishable key for
+this same project from its Supabase API Keys page into your local .env, then
+restart the server. Keep the server secret key private.

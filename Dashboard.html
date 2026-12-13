@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROUNDS — MR,PINK X NAAZ10x</title>
+  <!-- Load Inter & Pacifico fonts and Tailwind CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="site-language.js" defer></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            void: '#05050a',
+            abyss: '#070710',
+          },
+          letterSpacing: {
+            ultra: '0.26em',
+            wide2: '0.18em',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Base page styling */
+    html {
+      scroll-behavior: smooth;
+      background-color: #05050a;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 82% 8%, rgba(72, 42, 185, 0.24), transparent 36%),
+                  linear-gradient(180deg, #05050a 0%, #070710 55%, #05050b 100%);
+      overflow-x: hidden;
+    }
+
+    /* Flowing background light trails canvas */
+    #light-trails-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Typography accents */
+    .pill-crystal-blue {
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    .pill-vivid-purple {
+      background: linear-gradient(135deg, #5800aa 0%, #470daa 100%);
+      border: 1px solid rgba(228, 228, 232, 0.55);
+      box-shadow: 0 6px 16px rgba(79, 9, 192, 0.38);
+    }
+
+    .pill-hot-pink {
+      background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+      border: 1px solid rgba(251, 182, 214, 0.65);
+      box-shadow: 0 6px 18px rgba(185, 10, 91, 0.42);
+    }
+
+    .pill-gold-yellow {
+      background: linear-gradient(90deg, #ff5ca8 0%, #ff2d88 50%, #ec2f86 100%);
+      border: 1px solid rgba(254, 240, 138, 0.75);
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.42);
+    }
+
+    @keyframes liveDotPulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.95);
+      }
+      50% {
+        opacity: 0.25;
+        transform: scale(0.85);
+        box-shadow: 0 0 3px rgba(34, 197, 94, 0.3);
+      }
+    }
+
+    .live-blink-dot {
+      animation: liveDotPulse 1.1s ease-in-out infinite;
+    }
+
+    .preview-round {
+      --pill-glow: 0, 191, 255;
+      --pill-accent: #00bfff;
+      --pill-text: #e0f7ff;
+      position: relative;
+      display: flex;
+      box-sizing: border-box;
+      min-width: 0;
+      min-height: 48px;
+      height: 48px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      color: #fff;
+      font: inherit;
+      text-align: center;
+      background: linear-gradient(135deg, #f8fdff 0%, var(--pill-accent) 12%, #111923 45%, var(--pill-accent) 88%, #fff 100%);
+      clip-path: polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%);
+      isolation: isolate;
+      filter: drop-shadow(0 0 5px rgba(var(--pill-glow), 0.6)) drop-shadow(0 0 10px rgba(var(--pill-glow), 0.24));
+      transition: filter 160ms ease;
+    }
+
+    .preview-round::before,
+    .preview-round::after {
+      position: absolute;
+      inset: 3px;
+      content: "";
+      pointer-events: none;
+      clip-path: polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%);
+    }
+
+    .preview-round::before {
+      z-index: 0;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background:
+        radial-gradient(circle, rgba(var(--pill-glow), 0.2) 1px, transparent 1.7px) 0 0 / 10px 10px,
+        linear-gradient(135deg, rgba(var(--pill-glow), 0.14), transparent 42%, rgba(var(--pill-glow), 0.08)),
+        linear-gradient(180deg, #10151e, #05070b 58%, #10131a);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .preview-round::after {
+      z-index: 1;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 18%, transparent 42%);
+    }
+
+    .preview-round--blue { --pill-glow: 0, 191, 255; --pill-accent: #00bfff; --pill-text: #e0f7ff; }
+    .preview-round--purple { --pill-glow: 168, 85, 247; --pill-accent: #a855f7; --pill-text: #f3e8ff; }
+    .preview-round--pink { --pill-glow: 255, 46, 154; --pill-accent: #ff2e9a; --pill-text: #ffe0ef; }
+    .preview-round--gold { --pill-glow: 255, 170, 0; --pill-accent: #ffaa00; --pill-text: #fff3c4; }
+    .preview-round-content { position: relative; z-index: 2; display: grid; width: 100%; height: 100%; min-width: 0; grid-template-rows: 1fr auto; }
+    .preview-round-part { display: flex; width: 100%; box-sizing: border-box; align-items: center; justify-content: center; }
+    .preview-round-mult { padding: 4px 2px 0; color: var(--pill-text); background: linear-gradient(180deg, #fff 0%, var(--pill-text) 46%, var(--pill-accent) 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 5px rgba(var(--pill-glow), 0.58)); font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; }
+    .preview-round-mult-long { font-size: 10px; }
+    .preview-round-global-time { padding: 2px 0 4px; color: rgba(255, 255, 255, 0.72); font-size: 6px; font-weight: 600; line-height: 1; white-space: nowrap; }
+    .preview-round-icon { position: absolute; z-index: 3; top: 6px; left: 9px; color: var(--pill-accent); font-size: 8px; line-height: 1; text-shadow: 0 0 6px rgba(var(--pill-glow), 0.9); }
+    .preview-round:hover { filter: drop-shadow(0 0 8px rgba(var(--pill-glow), 0.88)) drop-shadow(0 0 14px rgba(var(--pill-glow), 0.42)); }
+    .preview-round--locked { cursor: pointer; }
+    .preview-round--locked .preview-round-content { filter: blur(2px); }
+    .preview-round-lock {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      clip-path: polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%);
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+    }
+
+    .search-drawer {
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .search-drawer.is-open {
+      width: 9rem;
+      padding-left: 0.75rem;
+      padding-right: 0.5rem;
+      opacity: 1;
+    }
+
+    #aviator {
+      border-color: #ef4444;
+    }
+
+    #aviator:hover {
+      border-color: #f87171;
+    }
+
+    #luckyjet {
+      border-color: #4e098e;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+    }
+
+    #luckyjet:hover {
+      border-color: #3e0874;
+    }
+  </style>
+  <link rel="stylesheet" href="white-theme.css" />
+  <style>
+    html,
+    body {
+      min-height: 100%;
+      background-color: #05050a !important;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(0, 153, 255, 0.12), transparent 62%),
+        radial-gradient(ellipse at 82% 18%, rgba(65, 110, 255, 0.1), transparent 48%),
+        linear-gradient(rgba(5, 5, 10, 0.18), rgba(5, 5, 10, 0.18)),
+        url("naaz-blue-smoke.jpg") !important;
+      background-size: cover, cover, cover, 96% auto !important;
+      background-position: center, center, center, center !important;
+      background-repeat: no-repeat, no-repeat, no-repeat, no-repeat !important;
+      background-attachment: fixed, fixed, fixed, fixed !important;
+    }
+
+    body > .relative.z-10,
+    body > .relative.z-10 > header,
+    body > .relative.z-10 > main {
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    #aviator,
+    #luckyjet {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-pink-500/30 selection:text-pink-200">
+  <!-- Background Flowing Light Trails Canvas -->
+  <canvas id="light-trails-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Top-Right Ambient Indigo Glow -->
+  <div
+    class="pointer-events-none fixed -top-24 -right-24 h-80 w-80 rounded-full bg-indigo-600/20 blur-3xl z-0"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Main Foreground Layout -->
+  <div class="relative z-10 flex min-h-screen flex-col justify-between">
+    <!-- Top Header -->
+    <header class="w-full px-5 sm:px-10 lg:px-16 pt-6 sm:pt-8">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4">
+        <!-- Brand Mark -->
+        <a
+          id="brand-link"
+          href="#home"
+          class="group inline-flex items-center gap-2.5 text-white/95 hover:text-white transition-colors focus:outline-none rounded-full py-1 px-1.5"
+        >
+          <span class="relative flex h-5 w-5 items-center justify-center">
+            <svg
+              class="h-5 w-5 text-white transition-transform duration-300 group-hover:scale-105"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="8.5" />
+            </svg>
+          </span>
+          <span class="lucky-brand" translate="no">MR,PINK <span class="brand-cross">X</span> NAAZ10x</span>
+        </a>
+
+        <!-- Navigation Links + Search + Log Out -->
+        <nav class="flex items-center gap-4 sm:gap-7 md:gap-9" aria-label="Primary Navigation">
+          <div class="hidden md:flex items-center gap-8 text-[11px] font-medium tracking-wide2 uppercase text-white/80">
+            <a href="#home" class="hover:text-white transition-colors py-1">HOME</a>
+            <a href="#aviator" class="hover:text-white transition-colors py-1">AVIATOR</a>
+            <a href="#luckyjet" class="hover:text-white transition-colors py-1">LUCKY JET</a>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="relative flex items-center">
+            <form
+              id="search-form"
+              class="flex items-center overflow-hidden rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md transition-all duration-300"
+              role="search"
+            >
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Search..."
+                aria-label="Search site"
+                class="search-drawer w-0 opacity-0 bg-transparent px-0 py-1.5 text-xs text-white placeholder-white/40 focus:outline-none"
+              />
+              <button
+                id="search-toggle-btn"
+                type="button"
+                aria-label="Toggle search bar"
+                aria-expanded="false"
+                class="flex h-8 w-8 items-center justify-center rounded-full text-white/85 hover:text-white hover:bg-white/10 transition-colors"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.8-3.8" stroke-linecap="round" />
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- Log Out -->
+          <button
+            id="logout-btn"
+            type="button"
+            class="rounded-full border border-white/35 bg-white/[0.03] px-4 sm:px-5 py-1.5 text-[10px] sm:text-[11px] font-medium tracking-wide2 uppercase text-white/95 hover:border-pink-400/70 hover:bg-white/10 transition-all backdrop-blur-sm"
+          >
+            LOG OUT
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Toggle mobile navigation"
+            aria-expanded="false"
+            class="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white/85 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Mobile Collapsible Nav Drawer -->
+      <div
+        id="mobile-nav-drawer"
+        class="hidden md:hidden mx-auto mt-3 max-w-6xl rounded-2xl border border-white/10 bg-[#090914]/90 backdrop-blur-xl px-5 py-4"
+      >
+        <div class="flex flex-col space-y-3 text-xs font-medium tracking-wide2 uppercase text-white/80">
+          <a href="#home" class="mobile-nav-link py-1.5 hover:text-pink-300 transition-colors">HOME</a>
+          <a href="#aviator" class="mobile-nav-link py-1.5 hover:text-pink-300 transition-colors">AVIATOR</a>
+          <a href="#luckyjet" class="mobile-nav-link py-1.5 hover:text-pink-300 transition-colors">LUCKY JET</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="home" class="flex-1 flex flex-col items-center justify-start px-4 sm:px-6 pt-3 sm:pt-5 pb-12 text-center">
+      <div class="mx-auto flex w-full max-w-4xl flex-col items-center">
+        <!-- Welcome header -->
+        <p class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide2 text-emerald-300">
+          <span class="live-blink-dot inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
+          Round data status
+        </p>
+        <!-- Aviator & Lucky Jet Rounds -->
+        <div class="mt-6 sm:mt-8 grid w-full max-w-4xl grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 text-left items-start">
+          <!-- AVIATOR -->
+          <div id="aviator" role="link" tabindex="0" title="View full Aviator data" class="cursor-pointer rounded-2xl border border-white/15 bg-[#090915]/75 p-3 sm:p-4 backdrop-blur-xl shadow-xl flex gap-2.5 hover:border-pink-400/45 transition-colors">
+            <!-- Left: Aviator logo image -->
+            <div class="w-16 sm:w-20 aspect-square shrink-0 self-start overflow-hidden rounded-lg border border-white/10 bg-black/40 flex items-center justify-center p-0.5">
+              <img src="Aviator.png" alt="Aviator game logo" loading="lazy" class="h-full w-full object-contain" />
+            </div>
+
+            <!-- Right: rounds -->
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-extrabold uppercase tracking-[0.16em] text-red-500">AVIATOR</h2>
+                <span id="aviator-preview-count" class="text-[9px] font-medium uppercase tracking-wider text-white/50">Loading...</span>
+              </div>
+
+              <div id="aviator-preview-grid" class="grid grid-cols-5 gap-1" aria-live="polite"></div>
+
+              <div class="mt-2 text-center">
+                <span class="text-[10px] font-semibold uppercase tracking-wide2 text-emerald-300">All available rounds unlocked</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- LUCKY JET -->
+          <div id="luckyjet" role="link" tabindex="0" title="View full Lucky Jet data" class="cursor-pointer rounded-2xl border border-white/15 bg-[#090915]/75 p-3 sm:p-4 backdrop-blur-xl shadow-xl flex gap-2.5 hover:border-pink-400/45 transition-colors">
+            <!-- Left: Lucky Jet artwork -->
+            <div class="w-16 sm:w-20 aspect-square shrink-0 self-start overflow-hidden rounded-lg border border-white/10 bg-black/40 flex items-center justify-center p-0.5">
+              <img src="luckyjet.png" alt="Lucky Jet game artwork" loading="lazy" class="h-full w-full object-cover" />
+            </div>
+
+            <!-- Right: rounds -->
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-extrabold uppercase tracking-[0.16em] text-purple-400">
+                  LUCKY <span class="text-white">JET</span>
+                </h2>
+                <span id="luckyjet-preview-count" class="text-[9px] font-medium uppercase tracking-wider text-white/50">Loading...</span>
+              </div>
+
+              <div id="luckyjet-preview-grid" class="grid grid-cols-5 gap-1" aria-live="polite"></div>
+
+              <div class="mt-2 text-center">
+                <span class="text-[10px] font-semibold uppercase tracking-wide2 text-emerald-300">All available rounds unlocked</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="plans.html" class="mt-6 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white">Manage Plan</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /* ---------- Unlocked live-round previews ---------- */
+    (function () {
+      function roundColor(game, multiplier) {
+        if (game === 'luckyjet' && multiplier >= 10) return 'gold';
+        if (multiplier >= 10) return 'pink';
+        if (multiplier >= 2) return 'purple';
+        return 'blue';
+      }
+
+      function renderRound(grid, game, item) {
+        var multiplier = Number(item.round);
+        var round = document.createElement('div');
+        round.className = 'preview-round preview-round--' + roundColor(game, multiplier);
+        var mult = document.createElement('strong');
+        var multiplierLabel = multiplier.toFixed(2) + 'x';
+        mult.className = 'preview-round-part preview-round-mult' + (multiplierLabel.length > 6 ? ' preview-round-mult-long' : '');
+        mult.textContent = multiplierLabel;
+        var time = document.createElement('span');
+        time.className = 'preview-round-part preview-round-global-time';
+        time.dataset.globalTime = '';
+        time.dataset.timeOnly = '';
+        time.dataset.timeSeconds = '';
+        var content = document.createElement('span');
+        content.className = 'preview-round-content';
+        content.appendChild(mult);
+        content.appendChild(time);
+        var icon = document.createElement('span');
+        icon.className = 'preview-round-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '✦';
+        round.appendChild(icon);
+        round.appendChild(content);
+        grid.appendChild(round);
+      }
+
+      function createPreview(game) {
+        var grid = document.getElementById(game + '-preview-grid');
+        var count = document.getElementById(game + '-preview-count');
+        var cacheKey = 'mrPinkDashboardPreview:v1:' + game;
+        var pollInterval = 30000;
+        var loaded = false;
+        var inFlight = false;
+        var displayedItems = [];
+        if (!grid || !count) return;
+
+        function showMessage(message, countText) {
+          grid.innerHTML = '';
+          var empty = document.createElement('p');
+          empty.className = 'col-span-5 py-5 text-center text-xs text-white/55';
+          empty.textContent = message;
+          grid.appendChild(empty);
+          count.textContent = countText;
+        }
+
+        function isValidItems(items) {
+          return Array.isArray(items) && !items.slice(0, 10).some(function (item) {
+            return !item || typeof item !== 'object' || item.round == null ||
+              String(item.round).trim() === '' || !isFinite(Number(item.round));
+          });
+        }
+
+        function updateApiTimes(items) {
+          if (!window.siteLanguage) return;
+          items.forEach(function (item) {
+            window.siteLanguage.setApiTime(item.time || item.created_at || item.timestamp || item.date || item.createdAt);
+          });
+        }
+
+        function renderItems(items) {
+          displayedItems = items;
+          updateApiTimes(items);
+          if (!items.length) {
+            showMessage('No live round data', '0 LIVE ROUNDS');
+            return;
+          }
+          grid.innerHTML = '';
+          items.forEach(function (item) { renderRound(grid, game, item); });
+          if (window.siteLanguage) window.siteLanguage.updateGlobalTimes();
+          count.textContent = items.length + ' LIVE ROUNDS';
+        }
+
+        function readCachedItems() {
+          try {
+            var items = JSON.parse(window.localStorage.getItem(cacheKey) || 'null');
+            if (!isValidItems(items) || !items.length) return null;
+            return items.slice(0, 10);
+          } catch (error) {
+            console.warn('Unable to read ' + game + ' dashboard round cache', error);
+            return null;
+          }
+        }
+
+        function saveCachedItems(items) {
+          try {
+            window.localStorage.setItem(cacheKey, JSON.stringify(items));
+          } catch (error) {
+            console.error('Unable to save ' + game + ' dashboard round cache', error);
+          }
+        }
+
+        function refresh() {
+          if (inFlight) return;
+          inFlight = true;
+          fetch('/api/' + game, { cache: 'no-store' })
+            .then(function (response) {
+              if (!response.ok) throw new Error('Request failed with status ' + response.status);
+              return response.json();
+            })
+            .then(function (payload) {
+              if (!payload || !Array.isArray(payload.items)) throw new Error('Expected an items array');
+              var items = payload.items.slice(0, 10);
+              if (!isValidItems(payload.items)) throw new Error('Invalid round data');
+
+              loaded = true;
+              renderItems(items);
+              saveCachedItems(items);
+            })
+            .catch(function (error) {
+              console.error('Unable to load ' + game + ' dashboard rounds', error);
+              if (!loaded) showMessage('Unable to load live round data', 'DATA UNAVAILABLE');
+            })
+            .then(function () { inFlight = false; });
+        }
+
+        var cachedItems = readCachedItems();
+        if (cachedItems) {
+          loaded = true;
+          renderItems(cachedItems);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+          updateApiTimes(displayedItems);
+        }, { once: true });
+
+        refresh();
+        window.setInterval(function () {
+          if (!document.hidden) refresh();
+        }, pollInterval);
+      }
+
+      createPreview('aviator');
+      createPreview('luckyjet');
+    })();
+
+    /* ---------- Flowing background light trails ---------- */
+    (function () {
+      var canvas = document.getElementById('light-trails-canvas');
+      if (!canvas || window.getComputedStyle(canvas).display === 'none') return;
+      var ctx = canvas.getContext('2d');
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = 0, h = 0;
+      var trails = [];
+      var colors = ['244,114,182', '139,92,246', '56,189,248', '192,132,252'];
+
+      function resize() {
+        w = canvas.clientWidth;
+        h = canvas.clientHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function makeTrail() {
+        var fromLeft = Math.random() > 0.5;
+        return {
+          x: fromLeft ? -60 : w + 60,
+          y: Math.random() * h,
+          vx: (fromLeft ? 1 : -1) * (0.5 + Math.random() * 0.9),
+          vy: (Math.random() - 0.5) * 0.5,
+          len: 80 + Math.random() * 160,
+          width: 0.6 + Math.random() * 1.8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.12 + Math.random() * 0.35
+        };
+      }
+
+      function step() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        for (var i = 0; i < trails.length; i++) {
+          var t = trails[i];
+          t.x += t.vx;
+          t.y += t.vy;
+          var tailX = t.x - t.vx * t.len;
+          var tailY = t.y - t.vy * t.len;
+          var grad = ctx.createLinearGradient(t.x, t.y, tailX, tailY);
+          grad.addColorStop(0, 'rgba(' + t.color + ',' + t.alpha + ')');
+          grad.addColorStop(1, 'rgba(' + t.color + ',0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = t.width;
+          ctx.beginPath();
+          ctx.moveTo(t.x, t.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+          if (t.x < -120 || t.x > w + 120 || t.y < -80 || t.y > h + 80) {
+            trails[i] = makeTrail();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      resize();
+      for (var k = 0; k < 22; k++) trails.push(makeTrail());
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(step);
+    })();
+
+    /* ---------- Search toggle ---------- */
+    (function () {
+      var form = document.getElementById('search-form');
+      var input = document.getElementById('search-input');
+      var btn = document.getElementById('search-toggle-btn');
+      if (!form || !input || !btn) return;
+      btn.addEventListener('click', function () {
+        var open = input.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) input.focus();
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (input.value.trim()) {
+          console.log('Search:', input.value.trim());
+        }
+      });
+    })();
+
+    /* ---------- Mobile nav ---------- */
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (!btn || !drawer) return;
+      btn.addEventListener('click', function () {
+        var open = drawer.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+      drawer.querySelectorAll('.mobile-nav-link').forEach(function (a) {
+        a.addEventListener('click', function () {
+          drawer.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+
+    /* ---------- Log out ---------- */
+    (function () {
+      var btn = document.getElementById('logout-btn');
+      if (!btn) return;
+      btn.addEventListener('click', async function () {
+        try {
+          var response = await fetch('/api/membership/logout', { method: 'POST' });
+          if (!response.ok) throw new Error('Logout failed.');
+          localStorage.removeItem('mrPinkLoggedIn');
+          window.location.href = 'index.html';
+        } catch (error) {
+          console.error('Logout failed:', error);
+          window.alert('Logout failed. Please try again.');
+        }
+      });
+    })();
+
+    /* ---------- Card -> detail page navigation ---------- */
+    (function () {
+      var cards = [
+        { id: 'aviator', url: 'Aviator.html' },
+        { id: 'luckyjet', url: 'luckyjet.html' }
+      ];
+      cards.forEach(function (c) {
+        var el = document.getElementById(c.id);
+        if (!el) return;
+        function go() { window.location.href = c.url; }
+        el.addEventListener('click', go);
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

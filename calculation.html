@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculation | MR,PINK X NAAZ10x</title>
+  <link rel="stylesheet" href="index-tailwind.css" />
+  <link rel="stylesheet" href="white-theme.css" />
+  <script src="site-language.js" defer></script>
+  <script src="calculation-translation.js" defer></script>
+  <style>
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .calculation-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding: 24px clamp(10px, 4vw, 48px);
+    }
+
+    .calculation-back,
+    #language-selector-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 9999px;
+      padding: 7px 10px;
+      color: #fff;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .calculation-back {
+      justify-self: start;
+    }
+
+    .language-control {
+      position: relative;
+      justify-self: end;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    #language-selector-btn {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #language-selector-menu {
+      position: absolute;
+      z-index: 50;
+      top: calc(100% + 6px);
+      right: 0;
+      width: min(22rem, calc(100vw - 20px));
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 1rem;
+      padding: 8px;
+    }
+
+    #country-list {
+      max-height: min(18rem, 55vh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .calculation-content {
+      width: min(calc(100% - 32px), 880px);
+      margin: 24px auto 64px;
+    }
+
+    .calculation-content h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .guide-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .pro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(57, 201, 255, 0.35);
+      border-radius: 9999px;
+      padding: 6px 11px;
+      color: #76dbff;
+      background: rgba(57, 201, 255, 0.08);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .guide-notice {
+      margin-bottom: 20px;
+      border-left: 3px solid #e8ba6b;
+      border-radius: 4px 10px 10px 4px;
+      padding: 12px 14px;
+      background: rgba(232, 186, 107, 0.08);
+      color: #f1d7ab;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .guide-language {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      color: #adb6cc;
+      font-size: 13px;
+    }
+
+    .guide-language select {
+      border: 1px solid rgba(151, 164, 201, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #101222;
+      color: #fff;
+      font: inherit;
+    }
+
+    .guide-status {
+      margin: -4px 0 16px;
+      color: #cbd2e2;
+      font-size: 12px;
+    }
+
+    .guide-status:empty {
+      display: none;
+    }
+
+    .guide-cards {
+      display: grid;
+      gap: 14px;
+    }
+
+    .guide-card {
+      border: 1px solid rgba(151, 164, 201, 0.18);
+      border-radius: 16px;
+      padding: clamp(16px, 3vw, 24px);
+      background: #101222;
+    }
+
+    .guide-card-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .guide-icon {
+      display: grid;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 11px;
+      background: rgba(57, 201, 255, 0.1);
+      color: #76dbff;
+    }
+
+    .guide-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .guide-card h2 {
+      margin: 0;
+      color: #f3f5ff;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .guide-card p {
+      margin: 0;
+      color: #cbd2e2;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .guide-card p + p {
+      margin-top: 10px;
+    }
+
+    .guide-time,
+    .multiplier-blue,
+    .multiplier-purple,
+    .multiplier-pink {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .guide-time { color: #60e7a5; }
+    .multiplier-blue { color: #59b8ff; }
+    .multiplier-purple { color: #c893ff; }
+    .multiplier-pink { color: #ff79bc; }
+
+    .guide-footer {
+      margin-top: 22px;
+      border-top: 1px solid rgba(151, 164, 201, 0.18);
+      padding-top: 16px;
+      color: #adb6cc;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <header class="calculation-header">
+    <a class="calculation-back" href="Aviator.html">BACK</a>
+    <span class="lucky-brand" translate="no">MR,PINK <span class="brand-cross">X</span> NAAZ10x</span>
+    <div class="language-control">
+      <button id="language-selector-btn" type="button" aria-expanded="false" aria-controls="language-selector-menu">Select Language</button>
+      <div id="language-selector-menu" class="hidden">
+        <label for="country-search-input" class="sr-only">Search country</label>
+        <input id="country-search-input" type="search" placeholder="Search country..." aria-label="Search country"
+          class="mb-2 w-full rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/40 focus:outline-none" />
+        <div id="country-list" role="listbox" aria-label="Countries"></div>
+      </div>
+    </div>
+  </header>
+  <main class="calculation-content">
+    <div class="guide-intro">
+      <h1>Calculation</h1>
+      <span class="pro-badge" lang="en" translate="no" aria-label="Pro Tips">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 5.2L20 9l-4 3.9.9 5.6-4.9-2.6-4.9 2.6.9-5.6L4 9l5.5-.8L12 3Z"/></svg>
+        PRO TIPS
+      </span>
+    </div>
+    <div class="guide-language" translate="no">
+      <label for="note-language">🌍 Language:</label>
+      <select id="note-language">
+        <option value="en">English</option>
+        <option value="ur">Urdu</option>
+        <option value="hi">Hindi</option>
+      </select>
+    </div>
+    <p id="note-translation-status" class="guide-status" role="status" aria-live="polite" translate="no"></p>
+    <div id="calculation-note" lang="en" translate="no">
+      <aside class="guide-notice"
+        data-en="Past results do not predict future results. These patterns are unverified and do not guarantee a payout."
+        data-ur="پچھلے نتائج سے آنے والے نتائج کا اندازہ نہیں لگایا جا سکتا۔ ان پیٹرنز کی تصدیق نہیں ہوئی اور یہ کسی جیت کی ضمانت نہیں دیتے۔"
+        data-hi="पिछले नतीजों से आने वाले नतीजों का पता नहीं चलता। इन पैटर्न की पुष्टि नहीं हुई है और ये किसी जीत की गारंटी नहीं देते।">Past results do not predict future results. These patterns are unverified and do not guarantee a payout.</aside>
+      <div class="guide-cards">
+        <article class="guide-card">
+          <div class="guide-card-heading">
+            <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <h2 data-en="1. {0} Timing Method" data-ur="1. {0} ٹائمنگ طریقہ" data-hi="1. {0} टाइमिंग तरीका">1. <span class="multiplier-pink">10X</span> Timing Method</h2>
+          </div>
+          <p data-en="When a {0} appears, note its time. Example: If {1} comes at {2}, add {3} and {4}. Target windows: {5} and {6}. This is a high-probability zone for the next {7} based on past pattern observation."
+             data-ur="جب {0} آئے تو اس کا وقت نوٹ کریں۔ مثال: اگر {1}، {2} پر آئے تو {3} اور {4} شامل کریں۔ ہدف کے اوقات: {5} اور {6}۔ پچھلے پیٹرنز کے مشاہدے کی بنیاد پر اسے اگلے {7} کا زیادہ امکان والا وقت سمجھا جاتا ہے۔"
+             data-hi="जब {0} आए तो उसका समय नोट करें। उदाहरण: अगर {1}, {2} पर आए तो {3} और {4} जोड़ें। लक्ष्य समय: {5} और {6}। पिछले पैटर्न के अवलोकन के आधार पर इसे अगले {7} की अधिक संभावना वाला समय माना जाता है।">When a <span class="multiplier-pink">10X</span> appears, note its time. Example: If <span class="multiplier-pink">10X</span> comes at <span class="guide-time">12:54:20</span>, add <span class="guide-time" data-ur="4 منٹ" data-hi="4 मिनट">4 minutes</span> and <span class="guide-time" data-ur="6 منٹ" data-hi="6 मिनट">6 minutes</span>. Target windows: <span class="guide-time">12:58</span> and <span class="guide-time">01:00</span>. This is a high-probability zone for the next <span class="multiplier-pink">10X</span> based on past pattern observation.</p>
+        </article>
+        <article class="guide-card">
+          <div class="guide-card-heading">
+            <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m12 12 6-6"/></svg></span>
+            <h2 data-en="2. Odd Timing Method" data-ur="2. طاق وقت کا طریقہ" data-hi="2. विषम समय का तरीका">2. Odd Timing Method</h2>
+          </div>
+          <p data-en="If a key round appears at an odd time, example {0}, add {1} and {2}. Target windows: {3} and {4}. Historically this zone shows {5} to {6} movement."
+             data-ur="اگر کوئی اہم راؤنڈ طاق وقت پر آئے، مثلاً {0}، تو {1} اور {2} شامل کریں۔ ہدف کے اوقات: {3} اور {4}۔ ماضی کے مشاہدے میں اس وقت {5} سے {6} تک موومنٹ دیکھی گئی ہے۔"
+             data-hi="अगर कोई मुख्य राउंड विषम समय पर आए, जैसे {0}, तो {1} और {2} जोड़ें। लक्ष्य समय: {3} और {4}। पिछले अवलोकन में इस समय {5} से {6} तक की हलचल देखी गई है।">If a key round appears at an odd time, example <span class="guide-time">01:03:20</span>, add <span class="guide-time" data-ur="5 منٹ" data-hi="5 मिनट">5 minutes</span> and <span class="guide-time" data-ur="7 منٹ" data-hi="7 मिनट">7 minutes</span>. Target windows: <span class="guide-time">01:08</span> and <span class="guide-time">01:10</span>. Historically this zone shows <span class="multiplier-purple">3X</span> to <span class="multiplier-pink">10X</span> movement.</p>
+        </article>
+        <article class="guide-card">
+          <div class="guide-card-heading">
+            <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h4l3-7 4 9 3-6h4"/></svg></span>
+            <h2 data-en="3. Blue Streak Method" data-ur="3. مسلسل بلیو کا طریقہ" data-hi="3. लगातार ब्लू का तरीका">3. Blue Streak Method</h2>
+          </div>
+          <p data-en="When you see {0} or {1} in a row, wait for {2} or {3} before playing. Example: If last bet was at {4} and no bet after, add {5} and {6}. Target: {7} and {8}. In 3 bets, this pattern has shown {9} to {10} potential."
+             data-ur="جب مسلسل {0} یا {1} نظر آئیں تو کھیلنے سے پہلے {2} یا {3} انتظار کریں۔ مثال: اگر آخری بیٹ {4} پر تھی اور اس کے بعد کوئی بیٹ نہیں ہوئی، تو {5} اور {6} شامل کریں۔ ہدف: {7} اور {8}۔ مشاہدے میں اس پیٹرن نے 3 بیٹس کے اندر {9} سے {10} تک جانے کا امکان دکھایا ہے۔"
+             data-hi="जब लगातार {0} या {1} दिखें, तो खेलने से पहले {2} या {3} इंतज़ार करें। उदाहरण: अगर आखिरी बेट {4} पर थी और उसके बाद कोई बेट नहीं लगी, तो {5} और {6} जोड़ें। लक्ष्य: {7} और {8}। अवलोकन में इस पैटर्न ने 3 बेट के अंदर {9} से {10} तक जाने की संभावना दिखाई है।">When you see <span class="multiplier-blue" data-ur="4 بلیو" data-hi="4 ब्लू">4 Blue</span> or <span class="multiplier-blue" data-ur="6 بلیو" data-hi="6 ब्लू">6 Blue</span> in a row, wait for <span class="guide-time" data-ur="4 منٹ" data-hi="4 मिनट">4 minutes</span> or <span class="guide-time" data-ur="13 منٹ" data-hi="13 मिनट">13 minutes</span> before playing. Example: If last bet was at <span class="guide-time">12:50:00</span> and no bet after, add <span class="guide-time" data-ur="11 منٹ" data-hi="11 मिनट">11 minutes</span> and <span class="guide-time" data-ur="13 منٹ" data-hi="13 मिनट">13 minutes</span>. Target: <span class="guide-time">01:01:00</span> and <span class="guide-time">01:03:00</span>. In 3 bets, this pattern has shown <span class="multiplier-purple">3X</span> to <span class="multiplier-pink">10X</span> potential.</p>
+        </article>
+        <article class="guide-card">
+          <div class="guide-card-heading">
+            <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M5 16l5-5 3 3 6-7"/><path d="M15 7h4v4"/></svg></span>
+            <h2 data-en="4. Ascending Order Method" data-ur="4. بڑھتی ترتیب کا طریقہ" data-hi="4. बढ़ते क्रम का तरीका">4. Ascending Order Method</h2>
+          </div>
+          <p data-en="If graph shows ascending order like {0}, then {1}, then {2}, the 4th round is historically a strong zone for {3} to {4}."
+             data-ur="اگر گراف بڑھتی ترتیب دکھائے، جیسے {0}، پھر {1}، پھر {2}، تو پچھلے مشاہدے میں چوتھے راؤنڈ کو {3} سے {4} کے لیے مضبوط زون سمجھا گیا ہے۔"
+             data-hi="अगर ग्राफ बढ़ता क्रम दिखाए, जैसे {0}, फिर {1}, फिर {2}, तो पिछले अवलोकन में चौथे राउंड को {3} से {4} के लिए मजबूत ज़ोन माना गया है।">If graph shows ascending order like <span class="multiplier-blue">1.06X</span>, then <span class="multiplier-blue">1.19X</span>, then <span class="multiplier-blue">1.25X</span>, the 4th round is historically a strong zone for <span class="multiplier-purple">3X</span> to <span class="multiplier-pink">10X</span>.</p>
+          <p data-en="If graph shows {0}, then {1}, then {2}, then 4th is around {3} - this is considered a weak graph, avoid high bets."
+             data-ur="اگر گراف میں {0}، پھر {1}، پھر {2} آئے، تو چوتھا تقریباً {3} ہوتا ہے۔ اسے کمزور گراف سمجھا جاتا ہے؛ بڑی بیٹس سے بچیں۔"
+             data-hi="अगर ग्राफ में {0}, फिर {1}, फिर {2} आए, तो चौथा लगभग {3} होता है। इसे कमजोर ग्राफ माना जाता है; बड़ी बेट से बचें।">If graph shows <span class="multiplier-blue">1.00X</span>, then <span class="multiplier-blue">1.09X</span>, then <span class="multiplier-blue">1.07X</span>, then 4th is around <span class="multiplier-blue">1.20X</span> - this is considered a weak graph, avoid high bets.</p>
+        </article>
+        <article class="guide-card">
+          <div class="guide-card-heading">
+            <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>
+            <h2 data-en="5. AB Pattern Method" data-ur="5. AB پیٹرن کا طریقہ" data-hi="5. AB पैटर्न का तरीका">5. AB Pattern Method</h2>
+          </div>
+          <p data-en="Watch for ABAB, AABB, AAABBB, AAAABBBB patterns. Here A = {0}, B = {1}."
+             data-ur="ABAB، AABB، AAABBB اور AAAABBBB پیٹرنز پر نظر رکھیں۔ یہاں A = {0}، B = {1}۔"
+             data-hi="ABAB, AABB, AAABBB और AAAABBBB पैटर्न पर ध्यान दें। यहाँ A = {0}, B = {1}।">Watch for ABAB, AABB, AAABBB, AAAABBBB patterns. Here A = <span class="multiplier-blue" data-ur="بلیو" data-hi="ब्लू">Blue</span>, B = <span class="multiplier-purple" data-ur="پرپل" data-hi="पर्पल">Purple</span>.</p>
+          <p data-en="Example: {0}, then {1}, then {2}, then again {3}. When such pattern appears, next 4 Purple bets historically show {4} potential."
+             data-ur="مثال: {0}، پھر {1}، پھر {2}، پھر دوبارہ {3}۔ جب ایسا پیٹرن آئے تو پچھلے مشاہدے میں اگلی 4 پرپل بیٹس میں {4} کا امکان دکھائی دیا ہے۔"
+             data-hi="उदाहरण: {0}, फिर {1}, फिर {2}, फिर दोबारा {3}। ऐसा पैटर्न आने पर पिछले अवलोकन में अगली 4 पर्पल बेट में {4} की संभावना दिखाई दी है।">Example: <span class="multiplier-blue">1.20X</span>, then <span class="multiplier-purple">2.00X</span>, then <span class="multiplier-blue">1.30X</span>, then again <span class="multiplier-purple">2.00X</span>. When such pattern appears, next 4 Purple bets historically show <span class="multiplier-purple">2X</span> potential.</p>
+        </article>
+      </div>
+      <footer class="guide-footer"
+        data-en="This guide is based on 4 years of pattern observation by NAAZ10X. This is for educational purposes only. No pattern guarantees profit. Play responsibly and with money management."
+        data-ur="یہ گائیڈ NAAZ10X کے 4 سال کے پیٹرن مشاہدے پر مبنی ہے۔ یہ صرف تعلیمی مقصد کے لیے ہے۔ کوئی بھی پیٹرن منافع کی ضمانت نہیں دیتا۔ ذمہ داری سے کھیلیں اور اپنے پیسوں کا خیال رکھیں۔"
+        data-hi="यह गाइड NAAZ10X के 4 साल के पैटर्न अवलोकन पर आधारित है। यह केवल शिक्षा के उद्देश्य से है। कोई भी पैटर्न मुनाफे की गारंटी नहीं देता। जिम्मेदारी से खेलें और अपने पैसों का ध्यान रखें।">This guide is based on 4 years of pattern observation by NAAZ10X. This is for educational purposes only. No pattern guarantees profit. Play responsibly and with money management.</footer>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAAZ 10X | MR. PINK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="index-tailwind.css" />
+  <script src="site-language.js" defer></script>
+  <style>
+    /* Base page styling */
+    html {
+      scroll-behavior: smooth;
+      background-color: #05050a;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 82% 8%, rgba(72, 42, 185, 0.24), transparent 36%),
+                  linear-gradient(180deg, #05050a 0%, #070710 55%, #05050b 100%);
+      overflow-x: hidden;
+    }
+
+    /* Flowing background light trails canvas */
+    #light-trails-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Typography accents */
+    .pill-crystal-blue {
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    .pill-vivid-purple {
+      background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+      border: 1px solid rgba(196, 181, 253, 0.55);
+      box-shadow: 0 6px 16px rgba(109, 40, 217, 0.38);
+    }
+
+    .pill-hot-pink {
+      background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+      border: 1px solid rgba(251, 182, 214, 0.65);
+      box-shadow: 0 6px 18px rgba(236, 47, 134, 0.42);
+    }
+
+    .pill-gold-yellow {
+      background: linear-gradient(90deg, #ff5ca8 0%, #ff2d88 50%, #ec2f86 100%);
+      border: 1px solid rgba(254, 240, 138, 0.75);
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.42);
+    }
+
+    @keyframes liveDotPulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.95);
+      }
+      50% {
+        opacity: 0.25;
+        transform: scale(0.85);
+        box-shadow: 0 0 3px rgba(34, 197, 94, 0.3);
+      }
+    }
+
+    .live-blink-dot {
+      animation: liveDotPulse 1.1s ease-in-out infinite;
+    }
+
+    .preview-round {
+      position: relative;
+      display: flex;
+      box-sizing: border-box;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 0;
+      height: auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      overflow: visible;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0.5rem;
+      padding: 6px 10px;
+      color: #fff;
+      font: inherit;
+      text-align: center;
+    }
+
+    .preview-round--blue { background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%); }
+    .preview-round--purple { background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%); }
+    .preview-round--pink { background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%); }
+    .preview-round--gold { background: linear-gradient(135deg, #fde047 0%, #eab308 100%); }
+    .preview-round--gold .preview-round-mult { color: #000; }
+    .preview-round-content { display: flex; width: 100%; height: auto; min-width: 0; flex-direction: column; align-items: center; gap: 2px; }
+    .preview-round-part { display: flex; width: 100%; box-sizing: border-box; align-items: center; justify-content: center; }
+    .preview-round-mult { padding: 0; background: transparent; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+    .preview-round-global-time { max-width: 100%; overflow: visible; color: #fff; font-size: 11px; font-weight: 400; line-height: 1.15; text-align: center; white-space: nowrap; }
+    .preview-round-times { flex-direction: column; overflow: hidden; padding: 1px; background: #000; color: #fff; font-size: 6px; font-weight: 600; line-height: 1.1; }
+    .preview-round-time-line { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .preview-round-number { overflow: hidden; padding: 1px; background: #facc15; color: #000; font-size: 7px; font-weight: 700; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+    .preview-round--locked { cursor: pointer; }
+    .preview-round--locked .preview-round-content { filter: blur(2px); }
+    .preview-round-lock {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.9));
+    }
+    body .aviator-game-card { border-color: #ef4444; }
+    body .aviator-game-card:hover { border-color: #f87171; }
+    body .luckyjet-game-card {
+      border-color: #a855f7;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+    body .luckyjet-game-card:hover { border-color: #c084fc; }
+
+    .search-drawer {
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .search-drawer.is-open {
+      width: 9rem;
+      padding-left: 0.75rem;
+      padding-right: 0.5rem;
+      opacity: 1;
+    }
+
+    #language-selector-menu {
+      width: min(22rem, calc(100vw - 2rem));
+    }
+
+    #country-list {
+      max-height: min(18rem, 55vh);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  </style>
+  <link rel="stylesheet" href="white-theme.css" />
+  <style>
+    html,
+    body {
+      min-height: 100%;
+      background-color: #05050a !important;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(0, 153, 255, 0.12), transparent 62%),
+        radial-gradient(ellipse at 82% 18%, rgba(65, 110, 255, 0.1), transparent 48%),
+        linear-gradient(rgba(5, 5, 10, 0.18), rgba(5, 5, 10, 0.18)),
+        url("naaz-blue-smoke.jpg") !important;
+      background-size: cover, cover, cover, 96% auto !important;
+      background-position: center, center, center, center !important;
+      background-repeat: no-repeat, no-repeat, no-repeat, no-repeat !important;
+      background-attachment: fixed, fixed, fixed, fixed !important;
+    }
+
+    body > .relative.z-10,
+    body > .relative.z-10 > header,
+    body > .relative.z-10 > main {
+      background: transparent !important;
+      background-image: none !important;
+    }
+
+    .aviator-game-card,
+    .luckyjet-game-card {
+      background: transparent !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  </style>
+  <style>
+    .crash-radar-panel {
+      width: 100%;
+      margin: 0 auto 1.5rem;
+      padding: clamp(12px, 2vw, 20px);
+      border: 1px solid rgba(250, 204, 21, 0.24);
+      border-radius: 20px;
+      background: rgba(3, 8, 18, 0.62) !important;
+      background-image: none !important;
+      color: #f8fafc;
+      text-align: left;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .crash-radar-layout {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(290px, 35fr) minmax(0, 65fr);
+      gap: clamp(12px, 2vw, 22px);
+      align-items: stretch;
+    }
+
+    .crash-radar-details,
+    .crash-radar-view {
+      min-width: 0;
+    }
+
+    .crash-radar-details {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .crash-radar-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .crash-radar-kicker,
+    .crash-radar-stat-rare {
+      color: #facc15;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .crash-radar-heading h2 {
+      margin: 2px 0 0;
+      color: #fff7cc;
+      font-size: clamp(17px, 2vw, 22px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .crash-radar-heading-note {
+      padding-top: 3px;
+      color: rgba(255, 255, 255, 0.54);
+      font-size: 9px;
+      text-align: right;
+    }
+
+    .crash-radar-stats {
+      display: block;
+    }
+
+    .crash-radar-stat {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid rgba(250, 204, 21, 0.2);
+      border-radius: 13px;
+      background: rgba(0, 0, 0, 0.3) !important;
+      background-image: none !important;
+    }
+
+    .crash-radar-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .crash-radar-stat-games {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .crash-radar-stat-game {
+      min-width: 0;
+    }
+
+    .crash-radar-stat-game-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .crash-radar-stat-name {
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .crash-radar-stat-value {
+      display: block;
+      margin-top: 4px;
+      color: #fde68a;
+      font-size: clamp(24px, 3vw, 34px);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      line-height: 1;
+      text-shadow: 0 0 18px rgba(250, 204, 21, 0.28);
+    }
+
+    .crash-radar-stat-description {
+      display: block;
+      margin-top: 5px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 9px;
+      line-height: 1.35;
+    }
+
+    .crash-radar-stat-top .crash-radar-stat-description {
+      margin-top: 0;
+      text-align: right;
+    }
+
+    .radar-game-icon {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      line-height: 1;
+    }
+
+    .radar-game-icon--aviator svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      fill: #ef4444;
+      filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.55));
+    }
+
+    .radar-game-icon--luckyjet {
+      font-size: 16px;
+    }
+
+    .crash-radar-filter-heading {
+      margin: 2px 0 0;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .crash-radar-filters {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .crash-radar-filter-row {
+      display: grid;
+      grid-template-columns: 29px minmax(64px, 1fr) auto 20px 20px;
+      align-items: center;
+      gap: 4px;
+      min-height: 40px;
+      padding: 5px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.26) !important;
+      background-image: none !important;
+    }
+
+    .crash-radar-filter-icons {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .crash-radar-filter-icons .radar-game-icon {
+      width: 15px;
+      height: 16px;
+    }
+
+    .crash-radar-filter-icons .radar-game-icon--luckyjet {
+      width: 14px;
+      font-size: 12px;
+    }
+
+    .crash-radar-filter-label {
+      min-width: 0;
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .crash-radar-filter-range {
+      color: #fde68a;
+      font-size: 8px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .crash-radar-filter-info,
+    .crash-radar-filter-remove {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      color: #fde68a;
+      background: rgba(250, 204, 21, 0.08) !important;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .crash-radar-filter-info,
+    .crash-radar-filter-remove {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .crash-radar-filter-remove {
+      border-color: rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+
+    .crash-radar-filter-info:hover {
+      border-color: rgba(250, 204, 21, 0.7);
+      background: rgba(250, 204, 21, 0.18) !important;
+    }
+
+    .crash-radar-filter-remove:hover {
+      border-color: rgba(248, 113, 113, 0.7);
+      color: #fca5a5;
+    }
+
+    .crash-radar-extra-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .crash-radar-extra-filter {
+      padding: 7px 9px;
+      border: 1px solid rgba(250, 204, 21, 0.24);
+      border-radius: 999px;
+      color: #fde68a;
+      background: rgba(250, 204, 21, 0.07) !important;
+      font-size: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .crash-radar-extra-filter:hover,
+    .crash-radar-extra-filter[aria-pressed="true"] {
+      border-color: rgba(250, 204, 21, 0.6);
+      background: rgba(250, 204, 21, 0.18) !important;
+    }
+
+    .crash-radar-view {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .crash-radar-view-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .crash-radar-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #fef3c7;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+    }
+
+    .crash-radar-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.14);
+    }
+
+    .crash-radar-view[data-live="true"] .crash-radar-live-dot {
+      background: #4ade80;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.8), 0 0 0 3px rgba(74, 222, 128, 0.14);
+      animation: liveDotPulse 1.5s ease-in-out infinite;
+    }
+
+    .crash-radar-status {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 9px;
+      text-align: right;
+    }
+
+    .crash-radar-chart {
+      position: relative;
+      min-width: 0;
+      height: clamp(360px, 42vw, 500px);
+      overflow: visible;
+      border: 1px solid rgba(250, 204, 21, 0.18);
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25) !important;
+      background-image: none !important;
+      isolation: isolate;
+    }
+
+    .crash-radar-lanes {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .crash-radar-lane-band {
+      fill: none;
+      stroke: rgba(93, 110, 150, 0.24);
+      stroke-width: 42;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 14px rgba(69, 87, 130, 0.1));
+    }
+
+    .crash-radar-lane {
+      fill: none;
+      stroke: rgba(250, 204, 21, 0.9);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-dasharray: 1.2 11;
+      animation: crash-radar-orbit 20s linear infinite;
+    }
+
+    @keyframes crash-radar-orbit {
+      to { stroke-dashoffset: -60; }
+    }
+
+    .crash-radar-filter-remove {
+      position: relative;
+      z-index: 3;
+    }
+
+    .crash-radar-levels,
+    .crash-radar-dots {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .crash-radar-levels {
+      inset: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-sizing: border-box;
+      height: 18px;
+      padding: 0 10px;
+    }
+
+    .crash-radar-level {
+      position: static;
+      z-index: 1;
+      color: #fde68a;
+      font-size: clamp(10px, 1vw, 14px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      transform: none;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+    }
+
+    .crash-radar-level--building {
+      color: #91b9e5;
+    }
+
+    .crash-radar-level--notable {
+      color: #f3d475;
+    }
+
+    .crash-radar-level--rare {
+      color: #f7a331;
+    }
+
+    .crash-radar-level--very-rare {
+      color: #f24e69;
+    }
+
+    .crash-radar-dots {
+      z-index: 2;
+    }
+
+    .crash-radar-node {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 44px;
+      transform: translate(-50%, 0);
+      color: #fff7cc;
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    .crash-radar-node-icon {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 23px;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(253, 230, 138, 0.8);
+      border-radius: 50%;
+      background: rgba(7, 10, 15, 0.82);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.22), inset 0 0 8px rgba(250, 204, 21, 0.08);
+    }
+
+    .crash-radar-node-icon .radar-game-icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .crash-radar-node-icon .radar-game-icon--luckyjet {
+      font-size: 15px;
+    }
+
+    .crash-radar-node-number {
+      margin-top: 12px;
+      color: #fde68a;
+      font-size: 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      line-height: 1;
+      text-shadow: 0 1px 5px #000;
+    }
+
+    .crash-radar-node-label {
+      max-width: 100%;
+      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 6px;
+      font-weight: 700;
+      line-height: 1.1;
+      text-shadow: 0 1px 5px #000;
+      white-space: nowrap;
+    }
+
+    .crash-radar-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.48);
+      font-size: 8px;
+    }
+
+    @media (max-width: 767px) {
+      .crash-radar-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .crash-radar-chart {
+        height: 420px;
+      }
+
+      .crash-radar-filter-row {
+        grid-template-columns: 32px minmax(80px, 1fr) auto 22px 22px;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .crash-radar-panel {
+        padding: 10px;
+      }
+
+      .crash-radar-chart {
+        height: 390px;
+      }
+
+      .crash-radar-filter-row {
+        grid-template-columns: 27px minmax(58px, 1fr) auto 20px 20px;
+        gap: 3px;
+        padding: 4px;
+      }
+
+      .crash-radar-node {
+        width: 38px;
+      }
+
+      .crash-radar-node-icon {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  </style>
+</head>
+<body class="relative selection:bg-pink-500/30 selection:text-pink-200">
+  <!-- Background Flowing Light Trails Canvas -->
+  <canvas id="light-trails-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Top-Right Ambient Indigo Glow -->
+  <div
+    class="pointer-events-none fixed -top-24 -right-24 h-80 w-80 rounded-full bg-indigo-600/20 blur-3xl z-0"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Main Foreground Layout -->
+  <div class="relative z-10 flex min-h-screen flex-col justify-between">
+    <!-- Top Header -->
+    <header class="w-full px-5 sm:px-10 lg:px-16 pt-6 sm:pt-8">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 sm:gap-4">
+        <!-- Brand Mark -->
+        <a
+          id="brand-link"
+          href="#home"
+          class="group inline-flex items-center text-white/95 hover:text-white transition-colors focus:outline-none rounded-full py-1 px-1.5"
+        >
+          <img
+            src="naaz-mr-pink.jpeg"
+            alt="NAAZ 10X, MR. PINK logo"
+            class="h-[78px] w-[78px] shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
+          />
+        </a>
+
+        <!-- Navigation Links + Search + Sign In -->
+        <nav class="flex items-center gap-2 sm:gap-7 md:gap-9" aria-label="Primary Navigation">
+          <div class="hidden md:flex items-center gap-8 text-[11px] font-medium tracking-wide2 uppercase text-white/80">
+            <a href="#home" class="hover:text-white transition-colors py-1">HOME</a>
+            <a href="#about" class="hover:text-white transition-colors py-1">ABOUT US</a>
+            <a href="#contact" class="hover:text-white transition-colors py-1">CONTACT US</a>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="relative flex items-center">
+            <form
+              id="search-form"
+              class="flex items-center overflow-hidden rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-md transition-all duration-300"
+              role="search"
+            >
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Search..."
+                aria-label="Search site"
+                class="search-drawer w-0 opacity-0 bg-transparent px-0 py-1.5 text-xs text-white placeholder-white/40 focus:outline-none"
+              />
+              <button
+                id="search-toggle-btn"
+                type="button"
+                aria-label="Toggle search bar"
+                aria-expanded="false"
+                class="flex h-8 w-8 items-center justify-center rounded-full text-white/85 hover:text-white hover:bg-white/10 transition-colors"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.8-3.8" stroke-linecap="round" />
+                </svg>
+              </button>
+            </form>
+          </div>
+
+          <!-- Country and language selector -->
+          <div class="relative">
+            <button
+              id="language-selector-btn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="language-selector-menu"
+              class="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[10px] sm:text-[11px] font-medium text-white/90 hover:border-pink-400/70 hover:bg-white/10 transition-all"
+            >
+              🌐 Language
+            </button>
+            <div
+              id="language-selector-menu"
+              class="hidden absolute right-0 top-full z-50 mt-2 rounded-2xl border border-white/15 bg-[#090915] p-2 shadow-2xl"
+            >
+              <label for="country-search-input" class="sr-only">Search country</label>
+              <input
+                id="country-search-input"
+                type="search"
+                placeholder="Search country..."
+                aria-label="Search country"
+                class="mb-2 w-full rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-white placeholder-white/45 focus:border-pink-400/70 focus:outline-none"
+              />
+              <div id="country-list" role="listbox" aria-label="Countries"></div>
+            </div>
+          </div>
+
+          <!-- Sign In / Demo Session Button -->
+          <button
+            id="signin-btn"
+            type="button"
+            class="rounded-full border border-white/35 bg-white/[0.03] px-4 sm:px-5 py-1.5 text-[10px] sm:text-[11px] font-medium tracking-wide2 uppercase text-white/95 hover:border-pink-400/70 hover:bg-white/10 transition-all backdrop-blur-sm"
+          >
+            SIGN IN
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Toggle mobile navigation"
+            aria-expanded="false"
+            class="md:hidden flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white/85 hover:text-white hover:bg-white/10 transition-colors"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Mobile Collapsible Nav Drawer -->
+      <div
+        id="mobile-nav-drawer"
+        class="hidden md:hidden mx-auto mt-3 max-w-6xl rounded-2xl border border-white/10 bg-[#090914]/90 backdrop-blur-xl px-5 py-4"
+      >
+        <div class="flex flex-col space-y-3 text-xs font-medium tracking-wide2 uppercase text-white/80">
+          <a href="#home" class="mobile-nav-link py-1.5 hover:text-pink-300 transition-colors">HOME</a>
+          <a href="#about" class="mobile-nav-link py-1.5 hover:text-pink-300 transition-colors">ABOUT US</a>
+          <a href="#contact" class="mobile-nav-link py-1.5 hover:text-pink-300 transition-colors">CONTACT US</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="home" class="flex-1 flex flex-col items-center justify-start px-4 sm:px-6 pt-3 sm:pt-5 pb-12 text-center">
+      <section id="crash-radar" class="crash-radar-panel" aria-labelledby="crash-radar-title">
+        <div class="crash-radar-layout">
+          <div class="crash-radar-details">
+            <div class="crash-radar-heading">
+              <div>
+                <span class="crash-radar-kicker">Live signals</span>
+                <h2 id="crash-radar-title">CRASH RADAR</h2>
+              </div>
+              <span class="crash-radar-heading-note">API round history</span>
+            </div>
+
+            <div class="crash-radar-stats" aria-label="Today's round counters">
+              <article class="crash-radar-stat">
+                <div class="crash-radar-stat-top">
+                  <span class="crash-radar-stat-rare">Today</span>
+                  <span class="crash-radar-stat-description">rounds since midnight</span>
+                </div>
+                <div class="crash-radar-stat-games">
+                  <div class="crash-radar-stat-game">
+                    <div class="crash-radar-stat-game-label">
+                      <span class="radar-game-icon" data-game-icon="aviator" role="img" aria-label="Aviator plane"></span>
+                      <span class="crash-radar-stat-name">Aviator</span>
+                    </div>
+                    <strong class="crash-radar-stat-value" data-radar-today-count="aviator">—</strong>
+                  </div>
+                  <div class="crash-radar-stat-game">
+                    <div class="crash-radar-stat-game-label">
+                      <span class="radar-game-icon" data-game-icon="luckyjet" role="img" aria-label="Lucky Jet character"></span>
+                      <span class="crash-radar-stat-name">Lucky Jet</span>
+                    </div>
+                    <strong class="crash-radar-stat-value" data-radar-today-count="luckyjet">—</strong>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <h3 class="crash-radar-filter-heading">Show rounds in these ranges</h3>
+            <div id="crash-radar-filters" class="crash-radar-filters">
+              <div class="crash-radar-filter-row" data-filter-row="bigRound">
+                <div class="crash-radar-filter-icons">
+                  <span class="radar-game-icon" data-game-icon="aviator" role="img" aria-label="Aviator plane"></span>
+                  <span class="radar-game-icon" data-game-icon="luckyjet" role="img" aria-label="Lucky Jet character"></span>
+                </div>
+                <span class="crash-radar-filter-label">Big round from</span>
+                <span class="crash-radar-filter-range">100.00x+</span>
+                <button type="button" class="crash-radar-filter-info" title="Shows rounds at or above 100.00x." aria-label="Big round filter information">i</button>
+                <button type="button" class="crash-radar-filter-remove" data-filter-remove="bigRound" aria-label="Remove big round filter">X</button>
+              </div>
+
+              <div class="crash-radar-filter-row" data-filter-row="tenPlus">
+                <div class="crash-radar-filter-icons">
+                  <span class="radar-game-icon" data-game-icon="aviator" role="img" aria-label="Aviator plane"></span>
+                  <span class="radar-game-icon" data-game-icon="luckyjet" role="img" aria-label="Lucky Jet character"></span>
+                </div>
+                <span class="crash-radar-filter-label">10x or more</span>
+                <span class="crash-radar-filter-range">10.00-99.99x</span>
+                <button type="button" class="crash-radar-filter-info" title="Shows rounds from 10.00x up to 99.99x." aria-label="10x range filter information">i</button>
+                <button type="button" class="crash-radar-filter-remove" data-filter-remove="tenPlus" aria-label="Remove 10x range filter">X</button>
+              </div>
+
+              <div class="crash-radar-filter-row" data-filter-row="under10">
+                <div class="crash-radar-filter-icons">
+                  <span class="radar-game-icon" data-game-icon="aviator" role="img" aria-label="Aviator plane"></span>
+                  <span class="radar-game-icon" data-game-icon="luckyjet" role="img" aria-label="Lucky Jet character"></span>
+                </div>
+                <span class="crash-radar-filter-label">Under 10x</span>
+                <span class="crash-radar-filter-range">2.00-9.99x</span>
+                <button type="button" class="crash-radar-filter-info" title="Shows rounds from 2.00x up to 9.99x." aria-label="Under 10x filter information">i</button>
+                <button type="button" class="crash-radar-filter-remove" data-filter-remove="under10" aria-label="Remove under 10x filter">X</button>
+              </div>
+
+              <div class="crash-radar-filter-row" data-filter-row="under2">
+                <div class="crash-radar-filter-icons">
+                  <span class="radar-game-icon" data-game-icon="aviator" role="img" aria-label="Aviator plane"></span>
+                  <span class="radar-game-icon" data-game-icon="luckyjet" role="img" aria-label="Lucky Jet character"></span>
+                </div>
+                <span class="crash-radar-filter-label">Under 2x</span>
+                <span class="crash-radar-filter-range">1.00-1.99x</span>
+                <button type="button" class="crash-radar-filter-info" title="Shows rounds from 1.00x up to 1.99x." aria-label="Under 2x filter information">i</button>
+                <button type="button" class="crash-radar-filter-remove" data-filter-remove="under2" aria-label="Remove under 2x filter">X</button>
+              </div>
+
+              <div class="crash-radar-filter-row" data-filter-row="thousandPlus">
+                <div class="crash-radar-filter-icons">
+                  <span class="radar-game-icon" data-game-icon="aviator" role="img" aria-label="Aviator plane"></span>
+                  <span class="radar-game-icon" data-game-icon="luckyjet" role="img" aria-label="Lucky Jet character"></span>
+                </div>
+                <span class="crash-radar-filter-label">1,000x or more</span>
+                <span class="crash-radar-filter-range">1,000.00x+</span>
+                <button type="button" class="crash-radar-filter-info" title="Shows rounds at or above 1,000.00x." aria-label="1,000x filter information">i</button>
+                <button type="button" class="crash-radar-filter-remove" data-filter-remove="thousandPlus" aria-label="Remove 1,000x filter">X</button>
+              </div>
+            </div>
+
+            <div class="crash-radar-extra-filters">
+              <button type="button" class="crash-radar-extra-filter" id="crash-radar-instant" aria-pressed="false">+ Instant crash 1.00x</button>
+              <button type="button" class="crash-radar-extra-filter" id="crash-radar-no1000" aria-pressed="false">+ No 1,000x</button>
+            </div>
+          </div>
+
+          <div class="crash-radar-view" id="crash-radar-view" data-live="false">
+            <div class="crash-radar-view-head">
+              <div class="crash-radar-live-badge">
+                <span class="crash-radar-live-dot" aria-hidden="true"></span>
+                <span>LIVE</span>
+              </div>
+              <span id="crash-radar-status" class="crash-radar-status" aria-live="polite">Connecting...</span>
+            </div>
+            <div class="crash-radar-chart" id="crash-radar-chart" role="img" aria-label="Live radar of recent Aviator and Lucky Jet crashes">
+              <svg class="crash-radar-lanes" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <path id="crash-radar-path-under10" data-radar-lane="under10" d="M 300 360 L 995 360" />
+                  <path id="crash-radar-path-under2" data-radar-lane="under2" d="M 300 450 L 995 450" />
+                  <path id="crash-radar-path-tenPlus" data-radar-lane="tenPlus" d="M 300 270 L 995 270" />
+                  <path id="crash-radar-path-thousandPlus" data-radar-lane="thousandPlus" d="M 300 540 L 995 540" />
+                  <path id="crash-radar-path-bigRound" data-radar-lane="bigRound" d="M 300 180 L 995 180" />
+                </defs>
+                <use href="#crash-radar-path-under10" class="crash-radar-lane-band" />
+                <use href="#crash-radar-path-under2" class="crash-radar-lane-band" />
+                <use href="#crash-radar-path-tenPlus" class="crash-radar-lane-band" />
+                <use href="#crash-radar-path-thousandPlus" class="crash-radar-lane-band" />
+                <use href="#crash-radar-path-bigRound" class="crash-radar-lane-band" />
+                <use href="#crash-radar-path-under10" class="crash-radar-lane" data-radar-lane="under10" />
+                <use href="#crash-radar-path-under2" class="crash-radar-lane" data-radar-lane="under2" />
+                <use href="#crash-radar-path-tenPlus" class="crash-radar-lane" data-radar-lane="tenPlus" />
+                <use href="#crash-radar-path-thousandPlus" class="crash-radar-lane" data-radar-lane="thousandPlus" />
+                <use href="#crash-radar-path-bigRound" class="crash-radar-lane" data-radar-lane="bigRound" />
+              </svg>
+              <div class="crash-radar-levels" aria-hidden="true">
+                <span class="crash-radar-level crash-radar-level--building">Building</span>
+                <span class="crash-radar-level crash-radar-level--notable">Notable</span>
+                <span class="crash-radar-level crash-radar-level--rare">Rare</span>
+                <span class="crash-radar-level crash-radar-level--very-rare">Very rare</span>
+              </div>
+              <div id="crash-radar-dots" class="crash-radar-dots"></div>
+            </div>
+            <div class="crash-radar-legend">
+              <span class="radar-game-icon" data-game-icon="aviator" role="img" aria-label="Aviator plane"></span>
+              <span>Aviator</span>
+              <span class="radar-game-icon" data-game-icon="luckyjet" role="img" aria-label="Lucky Jet character"></span>
+              <span>Lucky Jet</span>
+              <span>Markers use the latest stored API rounds.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    <footer class="w-full px-5 pb-4 text-center text-[10px] text-white/45">
+      <span data-global-time></span>
+    </footer>
+  </div>
+
+  <!-- Auth Modal (Sign In / Sign Up) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center px-4">
+    <div id="auth-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+
+    <div class="relative z-10 w-full max-w-sm rounded-2xl border border-white/15 bg-[#0b0a16]/95 p-6 shadow-2xl backdrop-blur-xl">
+      <button id="auth-close" type="button" aria-label="Close"
+        class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white transition-colors">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <!-- Tabs -->
+      <div class="mb-5 flex rounded-full border border-white/10 bg-white/[0.03] p-1 text-[11px] font-semibold uppercase tracking-wide2">
+        <button id="tab-signin" type="button" class="flex-1 rounded-full py-1.5 text-white bg-white/10 transition-colors">Sign In</button>
+        <button id="tab-signup" type="button" class="flex-1 rounded-full py-1.5 text-white/60 hover:text-white transition-colors">Sign Up</button>
+      </div>
+
+      <!-- Sign In -->
+      <form id="form-signin" class="flex flex-col gap-3">
+        <input type="email" required placeholder="you@email.com"
+          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
+        <input type="password" required placeholder="Password"
+          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
+        <button type="submit"
+          class="rounded-full bg-gradient-to-b from-pink-400 to-pink-600 px-6 py-2.5 text-sm font-semibold uppercase tracking-wide2 text-white hover:from-pink-300 hover:to-pink-500 transition-all">
+          Sign In
+        </button>
+        <p class="text-center text-[11px] text-white/50">
+          No account?
+          <button type="button" id="goto-signup" class="text-pink-400 underline underline-offset-4 hover:text-pink-300">Sign Up</button>
+        </p>
+      </form>
+
+      <!-- Sign Up -->
+      <form id="form-signup" class="hidden flex flex-col gap-3">
+        <input type="text" required placeholder="Your name"
+          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
+        <input type="email" required placeholder="you@email.com"
+          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
+        <input type="password" required placeholder="Password"
+          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
+        <button type="submit"
+          class="rounded-full bg-gradient-to-b from-pink-400 to-pink-600 px-6 py-2.5 text-sm font-semibold uppercase tracking-wide2 text-white hover:from-pink-300 hover:to-pink-500 transition-all">
+          Create Account
+        </button>
+        <p class="text-center text-[11px] text-white/50">
+          Already have an account?
+          <button type="button" id="goto-signin" class="text-pink-400 underline underline-offset-4 hover:text-pink-300">Sign In</button>
+        </p>
+      </form>
+
+      <p id="auth-msg" class="mt-3 hidden text-center text-sm font-medium text-emerald-300"></p>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- Live crash radar (reuses the existing rounds refresh) ---------- */
+    (function () {
+      var games = ['aviator', 'luckyjet'];
+      var gameNames = { aviator: 'Aviator', luckyjet: 'Lucky Jet' };
+      var state = {
+        data: { aviator: null, luckyjet: null },
+        connected: { aviator: false, luckyjet: false },
+        failed: { aviator: false, luckyjet: false }
+      };
+      var filters = {
+        bigRound: { active: true },
+        tenPlus: { active: true },
+        under10: { active: true },
+        under2: { active: true },
+        thousandPlus: { active: true }
+      };
+      var laneOrder = ['bigRound', 'tenPlus', 'under10', 'under2', 'thousandPlus'];
+      var laneFilterIds = {
+        bigRound: 'bigRound',
+        tenPlus: 'tenPlus',
+        under10: 'under10',
+        under2: 'under2',
+        thousandPlus: 'thousandPlus'
+      };
+      var view = document.getElementById('crash-radar-view');
+      var status = document.getElementById('crash-radar-status');
+      var dotLayer = document.getElementById('crash-radar-dots');
+      var layout = document.querySelector('.crash-radar-layout');
+      var instantFilter = document.getElementById('crash-radar-instant');
+      var no1000Filter = document.getElementById('crash-radar-no1000');
+      var laneStartPoints = {};
+      var laneEndYs = { bigRound: 18, tenPlus: 27, under10: 36, under2: 45, thousandPlus: 54 };
+      var mobileLaneEndYs = { bigRound: 10, tenPlus: 29, under10: 48, under2: 67, thousandPlus: 86 };
+      function makeGameIcon(game) {
+        var icon = document.createElement('span');
+        icon.className = 'radar-game-icon radar-game-icon--' + game;
+        if (game === 'aviator') {
+          icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16z"/></svg>';
+        } else {
+          icon.textContent = '🧑‍🚀';
+        }
+        return icon;
+      }
+
+      function initializeGameIcons() {
+        document.querySelectorAll('[data-game-icon]').forEach(function (container) {
+          var game = container.getAttribute('data-game-icon');
+          if (game === 'aviator' || game === 'luckyjet') {
+            container.appendChild(makeGameIcon(game));
+          }
+        });
+      }
+
+      function numericValue(value) {
+        if (value === null || value === undefined || String(value).trim() === '') return null;
+        var number = Number(value);
+        return Number.isFinite(number) && number >= 0 ? number : null;
+      }
+
+      function getRoundValue(item) {
+        if (!item || typeof item !== 'object') return null;
+        var candidates = [item.round, item.multiplier, item.last_crash, item.crash, item.odds, item.coef, item.value];
+        for (var index = 0; index < candidates.length; index += 1) {
+          var value = numericValue(candidates[index]);
+          if (value !== null) return value;
+        }
+        return null;
+      }
+
+      function getPakistanDateKey(date) {
+        if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return null;
+        var parts = {};
+        new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Karachi',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(date).forEach(function (part) {
+          parts[part.type] = part.value;
+        });
+        return parts.year + '-' + parts.month + '-' + parts.day;
+      }
+
+      function getApiTimestamp(item) {
+        if (!item || typeof item !== 'object') return null;
+        var timestamp = item.time || item.created_at || item.timestamp || item.date || item.createdAt;
+        if (timestamp === null || timestamp === undefined || timestamp === '') return null;
+        if (typeof timestamp === 'number' || /^\d{10,13}$/.test(String(timestamp))) {
+          var epoch = Number(timestamp);
+          if (Math.abs(epoch) < 1000000000000) epoch *= 1000;
+          timestamp = epoch;
+        }
+        var date = new Date(timestamp);
+        return Number.isFinite(date.getTime()) ? date : null;
+      }
+
+      function getApiDateKey(item) {
+        if (!item || typeof item !== 'object') return null;
+        var storedDate = typeof item.date === 'string' ? item.date.trim() : '';
+        if (/^\d{4}-\d{2}-\d{2}$/.test(storedDate)) return storedDate;
+        var timestamp = getApiTimestamp(item);
+        return timestamp ? getPakistanDateKey(timestamp) : null;
+      }
+
+      function isTodayRound(item, today, now) {
+        if (getRoundValue(item) === null || getApiDateKey(item) !== today) return false;
+        var timestamp = getApiTimestamp(item);
+        return !timestamp || timestamp.getTime() <= now.getTime();
+      }
+
+      function getTodayRoundCount(items, today, now) {
+        return items.reduce(function (count, item) {
+          if (!isTodayRound(item, today, now)) return count;
+          return count + 1;
+        }, 0);
+      }
+
+      function getApiCounter(payload, key, firstItem, fallback) {
+        var stats = payload && (payload.stats || payload.statistics);
+        var data = payload && payload.data;
+        var nestedStats = data && (data.stats || data.statistics);
+        var candidates = [
+          payload && payload[key],
+          stats && stats[key],
+          data && data[key],
+          nestedStats && nestedStats[key],
+          firstItem && firstItem[key]
+        ];
+        for (var index = 0; index < candidates.length; index += 1) {
+          var value = numericValue(candidates[index]);
+          if (value !== null) return Math.floor(value);
+        }
+        return fallback;
+      }
+
+      function getStreaks(items) {
+        var counts = { no100: 0, no1000: 0 };
+        var active = { no100: true, no1000: true };
+        for (var index = 0; index < items.length; index += 1) {
+          var value = getRoundValue(items[index]);
+          if (value === null) break;
+          if (active.no100 && value < 100) counts.no100 += 1;
+          else active.no100 = false;
+          if (active.no1000 && value < 1000) counts.no1000 += 1;
+          else active.no1000 = false;
+          if (!active.no100 && !active.no1000) break;
+        }
+        return counts;
+      }
+
+      function readMetrics(entry) {
+        if (entry.cached) return entry.payload.radarCache.metrics;
+        var items = entry.items;
+        var firstItem = items.length ? items[0] : null;
+        var streaks = getStreaks(items);
+        return {
+          no100: getApiCounter(entry.payload, 'rounds_without_100x', firstItem,
+            streaks.no100),
+          no1000: streaks.no1000
+        };
+      }
+
+      function getRoundLanes(value) {
+        var lanes = [];
+        if (value >= 100) lanes.push('bigRound');
+        if (value >= 10 && value < 100) lanes.push('tenPlus');
+        if (value >= 2 && value < 10) lanes.push('under10');
+        if (value >= 1 && value < 2) lanes.push('under2');
+        if (value >= 1000) lanes.push('thousandPlus');
+        return lanes;
+      }
+
+      function getVisibleLanes(round, metrics) {
+        var value = Number(round.value.toFixed(2));
+        if (instantFilter.getAttribute('aria-pressed') === 'true' && Math.abs(value - 1) > 0.005) return [];
+        if (no1000Filter.getAttribute('aria-pressed') === 'true' && metrics.no1000 < 1) return [];
+        return getRoundLanes(value).filter(function (lane) { return filters[lane].active; });
+      }
+
+      function createCacheSnapshot(payload) {
+        var now = new Date();
+        var today = getPakistanDateKey(now);
+        var counts = { bigRound: 0, tenPlus: 0, under10: 0, under2: 0, thousandPlus: 0, instant: 0 };
+        var items = [];
+        payload.items.forEach(function (item, index) {
+          var value = getRoundValue(item);
+          if (value === null) {
+            if (index === 0 && item && typeof item === 'object') items.push(item);
+            return;
+          }
+          value = Number(value.toFixed(2));
+          var lanes = getRoundLanes(value);
+          if (Math.abs(value - 1) <= 0.005) lanes.push('instant');
+          var include = false;
+          lanes.forEach(function (lane) {
+            if (counts[lane] < 10) {
+              counts[lane] += 1;
+              include = true;
+            }
+          });
+          if (include || index === 0) items.push(item);
+        });
+        return {
+          items: items,
+          radarCache: {
+            date: today,
+            todayCount: Number.isFinite(payload.todayCount) ? payload.todayCount : getTodayRoundCount(payload.items, today, now),
+            metrics: readMetrics({ payload: payload, items: payload.items, cached: false })
+          }
+        };
+      }
+
+      function getLaneLabel(lane) {
+        var labels = {
+          bigRound: 'big round',
+          tenPlus: '10x or more',
+          under10: 'under 10x',
+          under2: 'under 2x',
+          thousandPlus: '1,000x or more'
+        };
+        return labels[lane];
+      }
+
+      function formatMultiplier(value) {
+        return value.toFixed(2);
+      }
+
+      function getRoundLabel(round, lane) {
+        return formatMultiplier(round.value) + 'x';
+      }
+
+      function clamp(value, minimum, maximum) {
+        return Math.max(minimum, Math.min(maximum, value));
+      }
+
+      function getLaneStartPoint(lane, layoutRect) {
+        var dotsRect = dotLayer.getBoundingClientRect();
+        if (window.innerWidth <= 767 && dotsRect.width && dotsRect.height) {
+          laneStartPoints[lane] = {
+            x: (dotsRect.left - layoutRect.left + 6) * 1000 / layoutRect.width,
+            y: (dotsRect.top - layoutRect.top + dotsRect.height * mobileLaneEndYs[lane] / 100) * 1000 / layoutRect.height
+          };
+          return laneStartPoints[lane];
+        }
+        var removeButton = document.querySelector('[data-filter-remove="' + laneFilterIds[lane] + '"]');
+        var buttonRect = removeButton && removeButton.getBoundingClientRect();
+        if (buttonRect && buttonRect.width && buttonRect.height) {
+          laneStartPoints[lane] = {
+            x: (buttonRect.left + buttonRect.width / 2 - layoutRect.left) * 1000 / layoutRect.width,
+            y: (buttonRect.top + buttonRect.height / 2 - layoutRect.top) * 1000 / layoutRect.height
+          };
+        }
+        return laneStartPoints[lane] || null;
+      }
+
+      function getLaneEndPoint(layoutRect, startPoint) {
+        var dotsRect = dotLayer.getBoundingClientRect();
+        var chartMiddleX = (dotsRect.left + dotsRect.right - layoutRect.left * 2) * 500 / layoutRect.width;
+        var direction = window.innerWidth <= 767 || startPoint.x <= chartMiddleX ? 1 : -1;
+        return {
+          direction: direction,
+          point: {
+            x: direction > 0
+              ? (dotsRect.right - layoutRect.left - 6) * 1000 / layoutRect.width
+              : (dotsRect.left - layoutRect.left + 6) * 1000 / layoutRect.width,
+            y: startPoint.y
+          }
+        };
+      }
+
+      function getLaneY(lane, xPercent) {
+        var dotsRect = dotLayer.getBoundingClientRect();
+        var layoutRect = layout.getBoundingClientRect();
+        if (!dotsRect.width || !dotsRect.height || !layoutRect.width || !layoutRect.height) {
+          return laneEndYs[lane];
+        }
+        var startPoint = getLaneStartPoint(lane, layoutRect);
+        if (!startPoint) return laneEndYs[lane];
+        var endpoint = getLaneEndPoint(layoutRect, startPoint).point;
+        var markerX = (dotsRect.left + dotsRect.width * clamp(xPercent, 0, 100) / 100 - layoutRect.left) * 1000 / layoutRect.width;
+        var progress = clamp((markerX - startPoint.x) / (endpoint.x - startPoint.x), 0, 1);
+        var y = startPoint.y + (endpoint.y - startPoint.y) * progress;
+        return (layoutRect.top + layoutRect.height * y / 1000 - dotsRect.top) * 100 / dotsRect.height;
+      }
+
+      function getPosition(lane, index, total) {
+        var timeline = total > 1 ? index / (total - 1) : 0.5;
+        var x = clamp(7 + timeline * 82, 4, 95);
+        return { x: x, y: getLaneY(lane, x) };
+      }
+
+      function createRadarNode(game, round, position, lane) {
+        var node = document.createElement('div');
+        node.className = 'crash-radar-node crash-radar-node--' + game + ' crash-radar-node--' + lane;
+        node.setAttribute('data-radar-lane', lane);
+        node.style.left = position.x + '%';
+        node.style.top = position.y + '%';
+        node.setAttribute('role', 'img');
+        node.setAttribute('aria-label', gameNames[game] + ' ' + getLaneLabel(lane) + ', ' + getRoundLabel(round, lane) + ', crash ' + round.value + 'x');
+        var roundId = round.source.round_no || round.source.round_id;
+        node.title = gameNames[game] + ' - ' + getLaneLabel(lane) + ' - ' + getRoundLabel(round, lane) +
+          (roundId ? ' - API round ' + roundId : '') + ' - crash ' + round.value + 'x';
+
+        var iconWrap = document.createElement('span');
+        iconWrap.className = 'crash-radar-node-icon';
+        iconWrap.appendChild(makeGameIcon(game));
+        var roundNumber = document.createElement('strong');
+        roundNumber.className = 'crash-radar-node-number';
+        roundNumber.textContent = getRoundLabel(round, lane);
+        var label = document.createElement('span');
+        label.className = 'crash-radar-node-label';
+        label.textContent = getLaneLabel(lane);
+
+        node.appendChild(iconWrap);
+        node.appendChild(roundNumber);
+        node.appendChild(label);
+        dotLayer.appendChild(node);
+      }
+
+      function buildLanePath(points) {
+        if (!points.length) return '';
+        var path = 'M ' + points[0].x.toFixed(2) + ' ' + points[0].y.toFixed(2);
+        for (var index = 1; index < points.length; index += 1) {
+          path += ' L ' + points[index].x.toFixed(2) + ' ' + points[index].y.toFixed(2);
+        }
+        return path;
+      }
+
+      function renderLanePaths() {
+        var chart = document.getElementById('crash-radar-chart');
+        var chartRect = chart.getBoundingClientRect();
+        var layoutRect = layout.getBoundingClientRect();
+        var svg = chart.querySelector('.crash-radar-lanes');
+        if (!chartRect.width || !chartRect.height || !layoutRect.width || !layoutRect.height) return;
+        svg.style.left = (layoutRect.left - chartRect.left) + 'px';
+        svg.style.top = (layoutRect.top - chartRect.top) + 'px';
+        svg.style.width = layoutRect.width + 'px';
+        svg.style.height = layoutRect.height + 'px';
+
+        laneOrder.forEach(function (lane) {
+          var path = chart.querySelector('defs [data-radar-lane="' + lane + '"]');
+          var icons = dotLayer.querySelectorAll('.crash-radar-node[data-radar-lane="' + lane + '"] .crash-radar-node-icon');
+          if (!path) return;
+          var startPoint = getLaneStartPoint(lane, layoutRect);
+          if (!startPoint) return;
+          var markerPoints = Array.prototype.map.call(icons, function (icon) {
+            var rect = icon.getBoundingClientRect();
+            return {
+              x: (rect.left + rect.width / 2 - layoutRect.left) * 1000 / layoutRect.width,
+              y: (rect.top + rect.height / 2 - layoutRect.top) * 1000 / layoutRect.height
+            };
+          });
+          var endpoint = getLaneEndPoint(layoutRect, startPoint);
+          var direction = endpoint.direction;
+          if (markerPoints.length) {
+            markerPoints.sort(function (left, right) {
+              return (left.x - right.x) * direction;
+            });
+          }
+          var points = [startPoint].concat(markerPoints, [endpoint.point]);
+          path.setAttribute('d', buildLanePath(points));
+        });
+
+        var levelLayer = chart.querySelector('.crash-radar-levels');
+        var filterHeading = document.querySelector('.crash-radar-filter-heading');
+        if (levelLayer && filterHeading) {
+          var headingRect = filterHeading.getBoundingClientRect();
+          var alignedTop = headingRect.top + (headingRect.height - levelLayer.offsetHeight) / 2 - chartRect.top;
+          levelLayer.style.top = Math.max(0, alignedTop) + 'px';
+        }
+      }
+
+      function render() {
+        dotLayer.innerHTML = '';
+        var now = new Date();
+        var today = getPakistanDateKey(now);
+        var roundsByLane = {
+          bigRound: [],
+          tenPlus: [],
+          under10: [],
+          under2: [],
+          thousandPlus: []
+        };
+        games.forEach(function (game) {
+          var entry = state.data[game];
+          var todayStat = document.querySelector('[data-radar-today-count="' + game + '"]');
+          if (!entry) {
+            todayStat.textContent = '—';
+            return;
+          }
+
+          var metrics = readMetrics(entry);
+          var todayCount = entry.cached
+            ? (entry.payload.radarCache.date === today ? entry.payload.radarCache.todayCount : null)
+            : (Number.isFinite(entry.payload.todayCount) ? entry.payload.todayCount : getTodayRoundCount(entry.items, today, now));
+          todayStat.textContent = todayCount === null ? '—' : new Intl.NumberFormat().format(todayCount);
+          var laneCounts = {};
+          laneOrder.forEach(function (lane) {
+            laneCounts[lane] = 0;
+          });
+          for (var sourceIndex = 0; sourceIndex < entry.items.length; sourceIndex += 1) {
+            var source = entry.items[sourceIndex];
+            var value = getRoundValue(source);
+            if (value === null) continue;
+            var round = { source: source, value: value };
+            getVisibleLanes(round, metrics).forEach(function (lane) {
+              if (laneCounts[lane] >= 10) return;
+              roundsByLane[lane].push({
+                game: game,
+                round: round,
+                timestamp: getApiTimestamp(source)
+              });
+              laneCounts[lane] += 1;
+            });
+            if (laneOrder.every(function (lane) {
+              return !filters[lane].active || laneCounts[lane] >= 10;
+            })) break;
+          }
+        });
+        var maxRoundsPerLane = window.innerWidth <= 767 ? 5 : 10;
+        laneOrder.forEach(function (lane) {
+          var laneRounds = roundsByLane[lane].sort(function (left, right) {
+            var leftTime = left.timestamp ? left.timestamp.getTime() : 0;
+            var rightTime = right.timestamp ? right.timestamp.getTime() : 0;
+            return leftTime - rightTime;
+          }).slice(-maxRoundsPerLane);
+          laneRounds.forEach(function (entry, index) {
+            var position = getPosition(lane, index, laneRounds.length);
+            createRadarNode(entry.game, entry.round, position, lane);
+          });
+        });
+        renderLanePaths();
+      }
+
+      function updateConnectionStatus() {
+        var live = state.connected.aviator && state.connected.luckyjet;
+        view.setAttribute('data-live', live ? 'true' : 'false');
+        if (live) status.textContent = 'Live - a few seconds behind the games';
+        else if (state.failed.aviator || state.failed.luckyjet) {
+          status.textContent = state.data.aviator || state.data.luckyjet
+            ? 'Unable to refresh live round data; showing last data'
+            : 'Unable to load live round data';
+        } else if (games.some(function (game) { return state.data[game] && state.data[game].cached; })) {
+          status.textContent = 'Showing cached data; updating...';
+        } else status.textContent = 'Connecting...';
+      }
+
+      document.querySelectorAll('[data-filter-remove]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var id = button.getAttribute('data-filter-remove');
+          filters[id].active = false;
+          var row = document.querySelector('[data-filter-row="' + id + '"]');
+          if (row) row.hidden = true;
+          render();
+        });
+      });
+
+      [instantFilter, no1000Filter].forEach(function (button) {
+        button.addEventListener('click', function () {
+          var enabled = button.getAttribute('aria-pressed') !== 'true';
+          button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+          render();
+        });
+      });
+
+      initializeGameIcons();
+      render();
+      updateConnectionStatus();
+      window.addEventListener('resize', render);
+      window.crashRadar = {
+        createCacheSnapshot: createCacheSnapshot,
+        update: function (game, payload, cached) {
+          if (games.indexOf(game) === -1 || !payload || !Array.isArray(payload.items)) return;
+          state.data[game] = { payload: payload, items: payload.items, cached: Boolean(cached) };
+          state.connected[game] = !cached;
+          state.failed[game] = false;
+          render();
+          updateConnectionStatus();
+        },
+        setConnecting: function (game) {
+          if (games.indexOf(game) !== -1) {
+            state.connected[game] = false;
+            state.failed[game] = true;
+          }
+          updateConnectionStatus();
+        }
+      };
+    })();
+
+    /* ---------- Existing API feed for the live radar ---------- */
+    (function () {
+      var apiBase = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+
+      function startRadarFeed(game) {
+        var inFlight = false;
+        var cacheKey = 'crash-radar-cache-v2:' + game;
+        var lastCacheWrite = 0;
+        var dateFormatter = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit'
+        });
+
+        function updateApiTimes(payload) {
+          if (!window.siteLanguage) return;
+          payload.items.forEach(function (item) {
+            if (item && typeof item === 'object') {
+              window.siteLanguage.setApiTime(item.time || item.created_at || item.timestamp || item.date || item.createdAt);
+            }
+          });
+          window.siteLanguage.updateGlobalTimes();
+        }
+
+        function restoreCache() {
+          try {
+            var raw = localStorage.getItem(cacheKey);
+            if (!raw) return;
+            var cached = JSON.parse(raw);
+            if (!cached || !Number.isFinite(cached.savedAt) || !cached.payload ||
+                !Array.isArray(cached.payload.items) || !cached.payload.radarCache ||
+                !Number.isFinite(cached.payload.radarCache.todayCount) ||
+                !cached.payload.radarCache.metrics || !Number.isFinite(cached.payload.radarCache.metrics.no1000)) {
+              console.warn('Invalid ' + game + ' radar cache');
+              return;
+            }
+            var savedAt = new Date(cached.savedAt);
+            var now = new Date();
+            if (savedAt > now || now - savedAt > 86400000 ||
+                dateFormatter.format(savedAt) !== dateFormatter.format(now)) return;
+            window.crashRadar.update(game, cached.payload, true);
+            if (window.siteLanguage) updateApiTimes(cached.payload);
+            else document.addEventListener('DOMContentLoaded', function () {
+              updateApiTimes(cached.payload);
+            }, { once: true });
+          } catch (error) {
+            console.warn('Unable to restore ' + game + ' radar cache', error);
+          }
+        }
+
+        function saveCache(payload) {
+          var now = Date.now();
+          if (now - lastCacheWrite < 30000) return;
+          lastCacheWrite = now;
+          window.setTimeout(function () {
+            try {
+              localStorage.setItem(cacheKey, JSON.stringify({
+                savedAt: now,
+                payload: window.crashRadar.createCacheSnapshot(payload)
+              }));
+            } catch (error) {
+              console.warn('Unable to save ' + game + ' radar cache', error);
+            }
+          }, 0);
+        }
+
+        function refresh() {
+          if (inFlight) return;
+          inFlight = true;
+          fetch(apiBase + '/api/preview/' + game, { cache: 'no-store' })
+            .then(function (response) {
+              if (!response.ok) throw new Error('Request failed with status ' + response.status);
+              return response.json();
+            })
+            .then(function (payload) {
+              if (!payload || !Array.isArray(payload.items)) throw new Error('Expected an items array');
+              var items = payload.items.slice(0, 10);
+              if (items.length && items.some(function (item) {
+                if (!item || typeof item !== 'object') return true;
+                var values = [item.round, item.multiplier, item.last_crash, item.crash, item.odds, item.coef, item.value];
+                return !values.some(function (value) {
+                  return value !== null && value !== undefined && String(value).trim() !== '' &&
+                    isFinite(Number(value)) && Number(value) >= 0;
+                });
+              })) throw new Error('Invalid round data');
+
+              if (window.crashRadar) window.crashRadar.update(game, payload);
+              saveCache(payload);
+              updateApiTimes(payload);
+            })
+            .catch(function (error) {
+              if (window.crashRadar) window.crashRadar.setConnecting(game);
+              console.error('Unable to load ' + game + ' radar rounds', error);
+            })
+            .then(function () { inFlight = false; });
+        }
+
+        restoreCache();
+        refresh();
+        window.setInterval(refresh, 5000);
+      }
+
+      startRadarFeed('aviator');
+      startRadarFeed('luckyjet');
+    })();
+
+    /* ---------- Flowing background light trails ---------- */
+    (function () {
+      var canvas = document.getElementById('light-trails-canvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = 0, h = 0;
+      var trails = [];
+      var colors = ['244,114,182', '139,92,246', '56,189,248', '192,132,252'];
+
+      function resize() {
+        w = canvas.clientWidth;
+        h = canvas.clientHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function makeTrail() {
+        var fromLeft = Math.random() > 0.5;
+        return {
+          x: fromLeft ? -60 : w + 60,
+          y: Math.random() * h,
+          vx: (fromLeft ? 1 : -1) * (0.5 + Math.random() * 0.9),
+          vy: (Math.random() - 0.5) * 0.5,
+          len: 80 + Math.random() * 160,
+          width: 0.6 + Math.random() * 1.8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.12 + Math.random() * 0.35
+        };
+      }
+
+      function step() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'lighter';
+        for (var i = 0; i < trails.length; i++) {
+          var t = trails[i];
+          t.x += t.vx;
+          t.y += t.vy;
+          var tailX = t.x - t.vx * t.len;
+          var tailY = t.y - t.vy * t.len;
+          var grad = ctx.createLinearGradient(t.x, t.y, tailX, tailY);
+          grad.addColorStop(0, 'rgba(' + t.color + ',' + t.alpha + ')');
+          grad.addColorStop(1, 'rgba(' + t.color + ',0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = t.width;
+          ctx.beginPath();
+          ctx.moveTo(t.x, t.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+          if (t.x < -120 || t.x > w + 120 || t.y < -80 || t.y > h + 80) {
+            trails[i] = makeTrail();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      resize();
+      for (var k = 0; k < 22; k++) trails.push(makeTrail());
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(step);
+    })();
+
+    /* ---------- Search toggle ---------- */
+    (function () {
+      var form = document.getElementById('search-form');
+      var input = document.getElementById('search-input');
+      var btn = document.getElementById('search-toggle-btn');
+      if (!form || !input || !btn) return;
+      btn.addEventListener('click', function () {
+        var open = input.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) input.focus();
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (input.value.trim()) {
+          console.log('Search:', input.value.trim());
+        }
+      });
+    })();
+
+    /* ---------- Mobile nav ---------- */
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (!btn || !drawer) return;
+      btn.addEventListener('click', function () {
+        var open = drawer.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+      drawer.querySelectorAll('.mobile-nav-link').forEach(function (a) {
+        a.addEventListener('click', function () {
+          drawer.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+
+    /* ---------- Sign in / Sign up modal ---------- */
+    (function () {
+      var modal = document.getElementById('auth-modal');
+      var openBtn = document.getElementById('signin-btn');
+      var closeBtn = document.getElementById('auth-close');
+      var backdrop = document.getElementById('auth-backdrop');
+      var tabSignin = document.getElementById('tab-signin');
+      var tabSignup = document.getElementById('tab-signup');
+      var formSignin = document.getElementById('form-signin');
+      var formSignup = document.getElementById('form-signup');
+      var msg = document.getElementById('auth-msg');
+      if (!modal) return;
+
+      function setTab(active) {
+        var isSignin = active === 'signin';
+        msg.classList.add('hidden');
+        formSignin.classList.toggle('hidden', !isSignin);
+        formSignup.classList.toggle('hidden', isSignin);
+        tabSignin.classList.toggle('bg-white/10', isSignin);
+        tabSignin.classList.toggle('text-white', isSignin);
+        tabSignin.classList.toggle('text-white/60', !isSignin);
+        tabSignup.classList.toggle('bg-white/10', !isSignin);
+        tabSignup.classList.toggle('text-white', !isSignin);
+        tabSignup.classList.toggle('text-white/60', isSignin);
+      }
+      function open(active) {
+        setTab(active);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      function close() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', function () { open('signin'); });
+      if (closeBtn) closeBtn.addEventListener('click', close);
+      if (backdrop) backdrop.addEventListener('click', close);
+      document.addEventListener('click', function (event) {
+        var lockedRound = event.target.closest('[data-auth-required]');
+        if (lockedRound) {
+          event.preventDefault();
+          open('signin');
+          return;
+        }
+        var authLink = event.target.closest('[data-auth-form]');
+        if (authLink) {
+          event.preventDefault();
+          open(authLink.getAttribute('data-auth-form'));
+        }
+      });
+      if (tabSignin) tabSignin.addEventListener('click', function () { setTab('signin'); });
+      if (tabSignup) tabSignup.addEventListener('click', function () { setTab('signup'); });
+      var gotoSignup = document.getElementById('goto-signup');
+      if (gotoSignup) gotoSignup.addEventListener('click', function () { setTab('signup'); });
+      var gotoSignin = document.getElementById('goto-signin');
+      if (gotoSignin) gotoSignin.addEventListener('click', function () { setTab('signin'); });
+      if (window.location.hash === '#login') {
+        open('signin');
+        if (new URLSearchParams(window.location.search).get('access_error') === 'device') {
+          msg.textContent = 'Ye ID ek aur mobile par chal rahi hai';
+          msg.classList.remove('hidden');
+        }
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) close();
+      });
+
+      [formSignin, formSignup].forEach(function (f) {
+        if (!f) return;
+        f.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var submit = f.querySelector('button[type="submit"]');
+          var body = {
+            email: f.querySelector('input[type="email"]').value,
+            password: f.querySelector('input[type="password"]').value
+          };
+          if (f === formSignup) body.name = f.querySelector('input[type="text"]').value;
+          submit.disabled = true;
+          msg.textContent = 'Please wait...';
+          msg.classList.remove('hidden');
+          try {
+            var response = await fetch('/api/membership/' + (f === formSignup ? 'signup' : 'login'), {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+            });
+            var result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Unable to sign in.');
+            f.reset();
+            window.location.href = result.user.active ? 'Dashboard.html' : 'plans.html';
+          } catch (error) {
+            console.error('Authentication failed:', error);
+            msg.textContent = error.message || 'Unable to sign in.';
+            submit.disabled = false;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

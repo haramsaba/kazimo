@@ -13,6 +13,7 @@ CREATE TABLE public.users (
   name text NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 120),
   email text NOT NULL,
   access_enabled boolean NOT NULL DEFAULT false,
+  blocked boolean NOT NULL DEFAULT false,
   expires_at timestamptz,
   device_hash text,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -67,7 +68,7 @@ ALTER TABLE public.plans ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.users, public.payments, public.admins, public.plans FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.plans TO anon, authenticated;
-GRANT SELECT (id, name, email, access_enabled, expires_at, created_at) ON public.users TO authenticated;
+GRANT SELECT (id, name, email, access_enabled, blocked, expires_at, created_at) ON public.users TO authenticated;
 GRANT SELECT ON public.payments TO authenticated;
 GRANT ALL ON public.users, public.payments, public.admins, public.plans TO service_role;
 

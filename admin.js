@@ -61,6 +61,7 @@
             await post('/api/membership/admin/payments/' + encodeURIComponent(payment.id) + '/review', { decision: decision });
             message.textContent = 'Payment ' + decision + '.';
             await refreshPayments();
+            await refreshUsers();
           } catch (error) { message.textContent = error.message; button.disabled = false; }
         });
         actions.appendChild(button);
@@ -97,35 +98,92 @@
     });
     if (result.plans.length) document.getElementById('rate').value = result.plans[0].exchange_rate;
   }
+  var ticker;
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function userState(user, now) {
+    var end = user.expires_at ? Date.parse(user.expires_at) : NaN;
+    if (user.blocked) return { label: 'BLOCKED', left: null };
+    if (Number.isFinite(end) && end > now && user.access_enabled) return { label: 'ACTIVE', left: end - now };
+    if (Number.isFinite(end)) return { label: 'EXPIRED', left: null };
+    return { label: 'PENDING', left: null };
+  }
   async function refreshUsers() {
     var result = await api('/api/membership/admin/users');
+    var offset = Date.parse(result.serverTime) - Date.now();
     var target = document.getElementById('users');
     target.replaceChildren();
+    clearInterval(ticker);
+    var cards = [];
     result.users.forEach(function (user) {
-      var row = document.createElement('div');
-      row.className = 'row';
-      row.appendChild(text('span', user.name + ' — ' + user.email));
-      var button = text('button', 'Reset Device');
-      button.type = 'button';
-      button.addEventListener('click', async function () {
-        if (!window.confirm('Reset this user’s device lock?')) return;
+      var card = document.createElement('article');
+      card.className = 'panel stack';
+      var status = text('strong', '');
+      var timer = text('span', '');
+      var approval = text('button', 'PENDING');
+      approval.type = 'button';
+      approval.disabled = true;
+      var block = text('button', user.blocked ? 'UNBLOCK' : 'BLOCK');
+      block.type = 'button';
+      block.addEventListener('click', async function () {
+        var next = !user.blocked;
+        if (!window.confirm(next ? 'Block this user?' : 'Unblock this user?')) return;
+        block.disabled = true;
         try {
-          await post('/api/membership/admin/users/' + encodeURIComponent(user.id) + '/reset-device');
-          message.textContent = 'Device lock reset.';
-        } catch (error) { message.textContent = error.message; }
+          await post('/api/membership/admin/users/' + encodeURIComponent(user.id) + '/block', { blocked: next });
+          message.textContent = next ? 'User blocked.' : 'User unblocked.';
+          await refreshUsers();
+        } catch (error) { message.textContent = error.message; block.disabled = false; }
       });
-      row.appendChild(button);
-      target.appendChild(row);
+      var actions = document.createElement('div');
+      actions.className = 'row';
+      actions.append(approval, block);
+      if (role === 'super_admin') {
+        var reset = text('button', 'Reset Device');
+        reset.type = 'button';
+        reset.addEventListener('click', async function () {
+          if (!window.confirm('Reset this user’s device lock?')) return;
+          try {
+            await post('/api/membership/admin/users/' + encodeURIComponent(user.id) + '/reset-device');
+            message.textContent = 'Device lock reset.';
+          } catch (error) { message.textContent = error.message; }
+        });
+        actions.appendChild(reset);
+      }
+      card.append(text('span', user.name + ' — ' + user.email), status, timer, actions);
+      target.appendChild(card);
+      cards.push({ user: user, status: status, timer: timer, approval: approval, last: null });
     });
+    function tick() {
+      var now = Date.now() + offset;
+      var changed = false;
+      cards.forEach(function (card) {
+        var state = userState(card.user, now);
+        card.status.textContent = state.label;
+        card.approval.textContent = state.label === 'ACTIVE' ? 'APPROVED' : 'PENDING';
+        if (state.left !== null) {
+          var s = Math.floor(state.left / 1000);
+          card.timer.textContent = Math.floor(s / 86400) + ' Days : ' + pad(Math.floor(s % 86400 / 3600)) + ' Hours : ' +
+            pad(Math.floor(s % 3600 / 60)) + ' Min : ' + pad(s % 60) + ' Sec Left';
+        } else {
+          card.timer.textContent = state.label === 'EXPIRED' ? 'EXPIRED' : '';
+        }
+        if (card.last === 'ACTIVE' && state.label === 'EXPIRED') changed = true;
+        card.last = state.label;
+      });
+      if (changed) { clearInterval(ticker); refreshUsers().catch(function () {}); }
+    }
+    tick();
+    ticker = setInterval(tick, 1000);
   }
   async function showAdmin() {
     var result = await api('/api/membership/admin/me');
     role = result.role;
     await refreshPayments();
+    await refreshUsers();
+    document.getElementById('user-section').classList.remove('hidden');
     if (role === 'super_admin') {
-      await Promise.all([refreshSettings(), refreshUsers()]);
+      await refreshSettings();
       document.getElementById('settings').classList.remove('hidden');
-      document.getElementById('user-section').classList.remove('hidden');
     }
     login.classList.add('hidden');
     dashboard.classList.remove('hidden');

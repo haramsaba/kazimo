@@ -203,7 +203,7 @@ module.exports = function registerMembership(app) {
   }
 
   function isActive(profile) {
-    return profile.access_enabled && profile.expires_at && Number.isFinite(Date.parse(profile.expires_at)) && Date.parse(profile.expires_at) > Date.now();
+    return !profile.blocked && profile.access_enabled && profile.expires_at && Number.isFinite(Date.parse(profile.expires_at)) && Date.parse(profile.expires_at) > Date.now();
   }
 
   function publicProfile(profile) {
@@ -222,6 +222,7 @@ module.exports = function registerMembership(app) {
     identity(req, res, () => {
       if (!isActive(req.membership)) {
         if (req.membershipPage) return res.redirect('/plans.html');
+        if (req.membership.blocked) return res.status(403).json({ error: 'Your account is blocked. Contact support.' });
         return res.status(403).json({ error: req.membership.expires_at ? 'Plan khatam ho gaya' : 'Plan approval required.' });
       }
       next();
@@ -405,9 +406,23 @@ module.exports = function registerMembership(app) {
     res.json({ ok: true });
   }));
 
-  app.get('/api/membership/admin/users', admin(true), wrap(async (req, res) => {
-    const users = await db('users', new URLSearchParams({ select: 'id,name,email,access_enabled,expires_at,created_at', order: 'created_at.desc' }));
-    res.json({ users });
+  app.get('/api/membership/admin/users', admin(false), wrap(async (req, res) => {
+    await db('users', new URLSearchParams({ access_enabled: 'eq.true', expires_at: 'lte.' + new Date().toISOString() }), {
+      method: 'PATCH', body: JSON.stringify({ access_enabled: false })
+    });
+    const users = await db('users', new URLSearchParams({ select: 'id,name,email,access_enabled,blocked,expires_at,created_at', order: 'created_at.desc' }));
+    res.json({ users, serverTime: new Date().toISOString(), role: req.adminRole });
+  }));
+  app.post('/api/membership/admin/users/:id/block', requireSameOrigin, admin(false), wrap(async (req, res) => {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id) || typeof req.body.blocked !== 'boolean') throw fail(400, 'Invalid request.');
+    if (req.body.blocked && await isAdmin(req.params.id)) throw fail(400, 'Admin accounts cannot be blocked.');
+    const rows = await db('users', new URLSearchParams({ id: 'eq.' + req.params.id, select: 'expires_at' }));
+    if (!rows || !rows[0]) throw fail(404, 'User not found.');
+    const live = Boolean(rows[0].expires_at && Date.parse(rows[0].expires_at) > Date.now());
+    await db('users', new URLSearchParams({ id: 'eq.' + req.params.id }), {
+      method: 'PATCH', body: JSON.stringify({ blocked: req.body.blocked, access_enabled: req.body.blocked ? false : live })
+    });
+    res.json({ ok: true });
   }));
   app.post('/api/membership/admin/users/:id/reset-device', requireSameOrigin, admin(true), wrap(async (req, res) => {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) throw fail(400, 'Invalid user.');

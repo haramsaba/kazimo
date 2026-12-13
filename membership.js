@@ -180,11 +180,16 @@ module.exports = function registerMembership(app) {
     const profile = await profileFor(user.id);
     const device = req.cookies.membership_device;
     const hash = device && crypto.createHash('sha256').update(device).digest('hex');
-    if (!hash || !profile.device_hash || hash !== profile.device_hash) {
+    if ((!hash || !profile.device_hash || hash !== profile.device_hash) && !(await isAdmin(profile.id))) {
       clearSession(res);
       throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
     }
     return profile;
+  }
+
+  async function isAdmin(userId) {
+    const rows = await db('admins', new URLSearchParams({ user_id: 'eq.' + userId, select: 'role' }));
+    return Boolean(rows && rows[0] && ['admin', 'super_admin'].includes(rows[0].role));
   }
 
   async function expireIfNeeded(profile) {
@@ -248,7 +253,7 @@ module.exports = function registerMembership(app) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_user_id: profile.id, p_device_hash: deviceHash })
     });
-    if (bound !== true) throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
+    if (bound !== true && !(await isAdmin(profile.id))) throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
     res.cookie('membership_device', device, { ...cookieOptions, maxAge: 365 * 24 * 60 * 60 * 1000 });
     setSession(res, session);
     return publicProfile(await expireIfNeeded(profile));

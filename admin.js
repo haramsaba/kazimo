@@ -21,7 +21,7 @@
       if (!(error instanceof SyntaxError)) throw error;
       throw new Error('Server returned invalid JSON for ' + url + ' (HTTP ' + response.status + ').');
     }
-    if (!response.ok) throw new Error(body.error || 'Request failed.');
+    if (!response.ok) throw new Error((body.error || 'Request failed.') + (body.detail ? ' (' + body.detail + ')' : ''));
     return body;
   }
   function post(url, body) {

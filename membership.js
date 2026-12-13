@@ -50,6 +50,9 @@ module.exports = function registerMembership(app) {
       }
       const error = fail(response.status >= 500 ? 502 : response.status, 'Membership service request failed');
       error.providerStatus = response.status;
+      if (data && typeof data === 'object') {
+        error.providerDetail = [data.code, data.message || data.error, data.hint].filter(Boolean).join(' | ').slice(0, 300);
+      }
       throw error;
     }
     return data;
@@ -125,12 +128,16 @@ module.exports = function registerMembership(app) {
     return async function (req, res) {
       try { await handler(req, res); }
       catch (error) {
-        console.error('Membership request failed:', error.message);
+        console.error('Membership request failed:', error.message, error.providerDetail || '');
         if (req.membershipPage && (error.status === 401 || error.status === 403)) {
           return res.redirect(error.message === 'Ye ID ek aur mobile par chal rahi hai'
             ? '/index.html?access_error=device#login' : '/index.html#login');
         }
-        if (!res.headersSent) res.status(error.status || 500).json({ error: error.expose || (error.status && error.status < 500) ? error.message : 'Membership request failed. Please try again.' });
+        if (!res.headersSent) {
+          const body = { error: error.expose || (error.status && error.status < 500) ? error.message : 'Membership request failed. Please try again.' };
+          if (error.providerDetail && /^\/api\/membership\/admin\//.test(req.originalUrl)) body.detail = error.providerDetail;
+          res.status(error.status || 500).json(body);
+        }
       }
     };
   }

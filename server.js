@@ -20,7 +20,8 @@ app.use((req, res, next) => {
   const publicFiles = ['/index.html', '/dashboard.html', '/aviator.html', '/luckyjet.html', '/calculation.html',
     '/plans.html', '/admin.html', '/site-language.js', '/calculation-translation.js', '/plans.js', '/admin.js',
     '/index-tailwind.css', '/white-theme.css', '/membership.css', '/aviator.png', '/luckyjet.png', '/kazimo-logo.jpg',
-    '/naaz-blue-smoke.jpg', '/naaz-mr-pink.jpeg', '/hero-design.jpg', '/hero-design.png'];
+    '/naaz-blue-smoke.jpg', '/naaz-mr-pink.jpeg', '/hero-design.jpg', '/hero-design.png', '/lucky-footer.jpeg',
+    '/kazimo-naaz-background.jpeg'];
   let filename;
   try { filename = path.posix.normalize(decodeURIComponent(req.path).replace(/\\/g, '/')).toLowerCase(); }
   catch { return res.sendStatus(400); }

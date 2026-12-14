@@ -749,7 +749,7 @@
         radial-gradient(ellipse at 50% 45%, rgba(0, 153, 255, 0.12), transparent 62%),
         radial-gradient(ellipse at 82% 18%, rgba(65, 110, 255, 0.1), transparent 48%),
         linear-gradient(rgba(5, 5, 10, 0.82), rgba(5, 5, 10, 0.82)),
-        url("naaz-blue-smoke.jpg");
+        url("kazimo-naaz-background.jpeg");
       background-size: cover, cover, cover, contain;
       background-position: center, center, center, center;
       background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
@@ -972,11 +972,22 @@
     }
 
     .live-flight-caption {
-      min-height: 14px;
-      margin: 8px 0 0;
-      color: rgba(255, 255, 255, 0.55);
-      font-size: 10px;
-      text-align: center;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .live-flight-footer-image {
+      display: block;
+      width: min(300px, 100%);
+      height: 110px;
+      margin: 8px auto 0;
+      object-fit: cover;
+      object-position: center bottom;
     }
 
     @media (max-width: 768px) {
@@ -1387,6 +1398,7 @@
             </svg>
           </div>
           <p id="live-flight-caption" class="live-flight-caption">Waiting for the next API round.</p>
+          <img src="lucky-footer.jpeg" alt="Lucky logo" class="live-flight-footer-image" />
         </section>
         <div class="game-right-panel">
         <div class="game-stats-grid">

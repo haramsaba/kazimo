@@ -171,6 +171,14 @@
       fetched = fetched.concat(result.users);
       last = result.users[result.users.length - 1];
     } while (result.hasMore && last && fetched.length < count);
+    var pendingPayments = {};
+    if (currentSection === 'pending') {
+      var payments = (await api('/api/membership/admin/payments')).payments;
+      if (version !== sectionVersion) return;
+      payments.forEach(function (payment) {
+        if (!pendingPayments[payment.user_id]) pendingPayments[payment.user_id] = payment;
+      });
+    }
     if (result.needsMigration) message.textContent = 'Block ke liye Supabase SQL Editor mein membership-add-blocked.sql run karein.';
     var offset = Date.parse(result.serverTime) - Date.now();
     var target = document.getElementById('users');
@@ -187,7 +195,7 @@
       var timer = text('span', '');
       var actions = document.createElement('div');
       actions.className = 'row';
-      function action(label, endpoint, body, confirmMessage) {
+      function action(label, endpoint, body, confirmMessage, paymentId) {
         var button = text('button', label);
         button.type = 'button';
         if ((endpoint === 'delete' || endpoint === 'reset-device') && role !== 'super_admin') {
@@ -201,7 +209,9 @@
           button.disabled = true;
           busyActions++;
           try {
-            await post('/api/membership/admin/users/' + encodeURIComponent(user.id) + '/' + endpoint, data);
+            var url = paymentId ? '/api/membership/admin/payments/' + encodeURIComponent(paymentId) + '/review'
+              : '/api/membership/admin/users/' + encodeURIComponent(user.id) + '/' + endpoint;
+            await post(url, data);
             message.textContent = label + ' completed.';
             await refreshUsers();
           } catch (error) { message.textContent = error.message; button.disabled = false; }
@@ -210,9 +220,21 @@
         actions.appendChild(button);
       }
       var planSelect;
+      var pendingPayment = pendingPayments[user.id];
       if (currentSection === 'pending') {
-        planSelect = choosePlan(user, actions);
-        action('APPROVE', 'approve', function () { return planSelect.value ? { planId: planSelect.value } : null; }, 'Approve this user?');
+        if (pendingPayment) {
+          card.appendChild(text('span', pendingPayment.plan_name + ' · ' + pendingPayment.currency + ' ' + pendingPayment.amount));
+          var receipt = text('a', 'View payment screenshot');
+          receipt.href = '/api/membership/admin/payments/' + encodeURIComponent(pendingPayment.id) + '/screenshot';
+          receipt.target = '_blank';
+          receipt.rel = 'noopener';
+          card.appendChild(receipt);
+          action('APPROVE', 'review', { decision: 'approved' }, 'Approve this payment?', pendingPayment.id);
+        } else {
+          planSelect = choosePlan(user, actions);
+          action('APPROVE', 'approve', function () { return planSelect.value ? { planId: planSelect.value } : null; },
+            'No pending payment was found. Approve this user manually?');
+        }
       }
       if (currentSection === 'blocked') {
         if (!user.expires_at || Date.parse(user.expires_at) <= Date.now() + offset) planSelect = choosePlan(user, actions);

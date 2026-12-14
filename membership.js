@@ -386,13 +386,27 @@ module.exports = function registerMembership(app) {
       throw fail(400, 'Select a plan and country, and enter a transaction ID and screenshot.');
     }
     const [extension, type] = imageType(req.file.buffer);
+    const expectedAmount = Number(req.body.expectedAmount);
+    async function existingPayment() {
+      const rows = await db('payments', new URLSearchParams({
+        country: 'eq.' + country, transaction_id: 'eq.' + transaction, select: 'user_id,plan_id,amount,status'
+      }));
+      if (!rows.length) return null;
+      const existing = rows[0];
+      if (existing.user_id !== req.membership.id || existing.plan_id !== planId ||
+          Number(existing.amount) !== expectedAmount || existing.status === 'rejected') {
+        throw fail(409, 'Transaction ID already submitted. Contact support if you already paid.');
+      }
+      return existing;
+    }
+    const existing = await existingPayment();
+    if (existing) return res.json({ status: existing.status, notification: 'already_submitted' });
     const plans = await db('plans', new URLSearchParams({ id: 'eq.' + planId, enabled: 'eq.true', select: '*' }));
     if (!plans || !plans[0]) throw fail(400, 'Plan is unavailable.');
     const plan = plans[0];
     const rates = await db('country_rates', new URLSearchParams({ country: 'eq.' + country, plan_id: 'eq.' + planId, select: 'rate' }));
     const amount = rates && rates[0] ? Number(rates[0].rate) : NaN;
     if (!Number.isFinite(amount) || amount <= 0) throw fail(500, 'Invalid plan pricing.');
-    const expectedAmount = Number(req.body.expectedAmount);
     if (!Number.isFinite(expectedAmount) || expectedAmount !== amount) {
       throw fail(409, 'The plan price has changed. Check the current price; if you already paid, contact support.');
     }
@@ -415,7 +429,11 @@ module.exports = function registerMembership(app) {
     } catch (error) {
       try { await service('/storage/v1/object/' + encodeURIComponent(bucket) + '/' + path, { method: 'DELETE' }); }
       catch (cleanupError) { console.error('Unable to remove unused receipt:', cleanupError.message); }
-      if (error.providerStatus === 409) throw fail(409, 'Transaction ID already submitted.');
+      if (error.providerStatus === 409) {
+        const duplicate = await existingPayment();
+        if (duplicate) return res.json({ status: duplicate.status, notification: 'already_submitted' });
+        throw fail(409, 'Transaction ID already submitted.');
+      }
       throw error;
     }
     const notification = await notifyPending();

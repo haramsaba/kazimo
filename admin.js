@@ -64,10 +64,8 @@
           busyActions++;
           try {
             await post('/api/membership/admin/payments/' + encodeURIComponent(payment.id) + '/review', { decision: decision });
-            await syncUser(payment.user_id);
             message.textContent = 'Payment ' + decision + '.';
             await refreshPayments();
-            await refreshUsers();
           } catch (error) { message.textContent = error.message; button.disabled = false; }
           finally { busyActions--; }
         });
@@ -83,6 +81,7 @@
     renderSettings();
   }
   var settingsPlans = [];
+  var availablePlans = [];
   function renderSettings() {
     var country = document.getElementById('price-country').value;
     var target = document.getElementById('plan-settings');
@@ -129,12 +128,20 @@
     });
     target.appendChild(form);
   }
-  var ticker, userPoll, usersLoading = false, busyActions = 0, users = [], hasMore = false;
-  async function syncUser(id) {
-    var index = users.findIndex(function (user) { return user.id === id; });
-    if (index < 0) return;
-    var result = await api('/api/membership/admin/users?userId=' + encodeURIComponent(id));
-    if (result.users[0]) users[index] = result.users[0];
+  var ticker, userPoll, usersLoading = false, busyActions = 0, users = [], hasMore = false, section = '', sectionVersion = 0;
+  function choosePlan(user, actions) {
+    var select = document.createElement('select');
+    select.setAttribute('aria-label', 'Select plan for ' + user.name);
+    var placeholder = text('option', 'Select plan');
+    placeholder.value = '';
+    select.appendChild(placeholder);
+    availablePlans.forEach(function (plan) {
+      var option = text('option', plan.name);
+      option.value = plan.id;
+      select.appendChild(option);
+    });
+    actions.appendChild(select);
+    return select;
   }
   function pad(n) { return String(n).padStart(2, '0'); }
   function userState(user, now) {
@@ -146,102 +153,92 @@
     return { label: 'PENDING', left: null };
   }
   async function refreshUsers(loadMore) {
-    if (usersLoading) return;
+    if (usersLoading || !['pending', 'active', 'blocked', 'expired', 'admins'].includes(section)) return;
     usersLoading = true;
+    var currentSection = section;
+    var version = sectionVersion;
     var moreButton = document.getElementById('load-more');
     moreButton.disabled = true;
     try {
-    var last = users[users.length - 1];
-    var query = loadMore && last ? '?beforeTime=' + encodeURIComponent(last.created_at) + '&beforeId=' + encodeURIComponent(last.id) : '';
-    var result = await api('/api/membership/admin/users' + query);
+    var last = loadMore ? users[users.length - 1] : null;
+    var count = loadMore ? 20 : Math.max(20, users.length);
+    var fetched = [], result;
+    do {
+      var query = '?status=' + encodeURIComponent(currentSection);
+      if (last) query += '&beforeTime=' + encodeURIComponent(last.created_at) + '&beforeId=' + encodeURIComponent(last.id);
+      result = await api('/api/membership/admin/users' + query);
+      if (version !== sectionVersion) return;
+      fetched = fetched.concat(result.users);
+      last = result.users[result.users.length - 1];
+    } while (result.hasMore && last && fetched.length < count);
     if (result.needsMigration) message.textContent = 'Block ke liye Supabase SQL Editor mein membership-add-blocked.sql run karein.';
-    var pending = {};
-    (await api('/api/membership/admin/payments')).payments.forEach(function (payment) {
-      if (!pending[payment.user_id]) pending[payment.user_id] = payment;
-    });
     var offset = Date.parse(result.serverTime) - Date.now();
     var target = document.getElementById('users');
     target.replaceChildren();
     clearInterval(ticker);
     var cards = [];
-    var limit = Math.max(20, users.length);
-    var combined = loadMore ? users.concat(result.users) : result.users.concat(users);
-    var seen = new Set();
-    users = combined.filter(function (user) {
-      if (seen.has(user.id)) return false;
-      seen.add(user.id);
-      return true;
-    });
-    if (!loadMore && users.length > limit) {
-      users = users.slice(0, limit);
-      hasMore = true;
-    } else if (loadMore || limit === 20) {
-      hasMore = result.hasMore;
-    }
+    users = loadMore ? users.concat(fetched) : fetched;
+    hasMore = result.hasMore;
     moreButton.classList.toggle('hidden', !hasMore);
     users.forEach(function (user) {
       var card = document.createElement('article');
       card.className = 'panel stack';
       var status = text('strong', '');
       var timer = text('span', '');
-      var payment = pending[user.id];
       var actions = document.createElement('div');
       actions.className = 'row';
-      ['approved', 'rejected'].forEach(function (decision) {
-        var button = text('button', decision === 'approved' ? 'APPROVE' : 'REJECT');
+      function action(label, endpoint, body, confirmMessage) {
+        var button = text('button', label);
         button.type = 'button';
-        button.disabled = !payment;
-        button.title = payment ? '' : 'No pending payment for this user';
+        if ((endpoint === 'delete' || endpoint === 'reset-device') && role !== 'super_admin') {
+          button.disabled = true;
+          button.title = 'Super admin required';
+        }
         button.addEventListener('click', async function () {
-          if (!window.confirm(decision === 'approved' ? 'Approve this payment?' : 'Reject this payment?')) return;
+          var data = typeof body === 'function' ? body() : body;
+          if (!data) { message.textContent = 'Select a plan first.'; return; }
+          if (confirmMessage && !window.confirm(confirmMessage)) return;
           button.disabled = true;
           busyActions++;
           try {
-            await post('/api/membership/admin/payments/' + encodeURIComponent(payment.id) + '/review', { decision: decision });
-            await syncUser(user.id);
-            message.textContent = 'Payment ' + decision + '.';
-            await Promise.all([refreshPayments(), refreshUsers()]);
+            await post('/api/membership/admin/users/' + encodeURIComponent(user.id) + '/' + endpoint, data);
+            message.textContent = label + ' completed.';
+            await refreshUsers();
           } catch (error) { message.textContent = error.message; button.disabled = false; }
           finally { busyActions--; }
         });
         actions.appendChild(button);
-      });
-      var block = text('button', user.blocked ? 'UNBLOCK' : 'BLOCK');
-      block.type = 'button';
-      block.addEventListener('click', async function () {
-        var next = !user.blocked;
-        if (!window.confirm(next ? 'Block this user?' : 'Unblock this user?')) return;
-        block.disabled = true;
-        busyActions++;
-        try {
-          await post('/api/membership/admin/users/' + encodeURIComponent(user.id) + '/block', { blocked: next });
-          await syncUser(user.id);
-          message.textContent = next ? 'User blocked.' : 'User unblocked.';
-          await refreshUsers();
-        } catch (error) { message.textContent = error.message; block.disabled = false; }
-        finally { busyActions--; }
-      });
-      actions.appendChild(block);
-      if (role === 'super_admin') {
-        var reset = text('button', 'RESET DEVICE');
-        reset.type = 'button';
-        reset.addEventListener('click', async function () {
-          if (!window.confirm('Kya aap is user ka device reset karna chahte hain?')) return;
-          reset.disabled = true;
-          busyActions++;
-          try {
-            await post('/api/membership/admin/users/' + encodeURIComponent(user.id) + '/reset-device');
-            message.textContent = 'Device reset ho gaya.';
-            await refreshUsers();
-          } catch (error) { message.textContent = error.message; reset.disabled = false; }
-          finally { busyActions--; }
-        });
-        actions.appendChild(reset);
       }
+      var planSelect;
+      if (currentSection === 'pending') {
+        planSelect = choosePlan(user, actions);
+        action('APPROVE', 'approve', function () { return planSelect.value ? { planId: planSelect.value } : null; }, 'Approve this user?');
+      }
+      if (currentSection === 'blocked') {
+        if (!user.expires_at || Date.parse(user.expires_at) <= Date.now() + offset) planSelect = choosePlan(user, actions);
+        action('UNBLOCK', 'block', function () {
+          return planSelect && !planSelect.value ? null : { blocked: false, planId: planSelect ? planSelect.value : undefined };
+        }, 'Unblock this user?');
+        var alreadyBlocked = text('button', 'BLOCK');
+        alreadyBlocked.type = 'button';
+        alreadyBlocked.disabled = true;
+        actions.appendChild(alreadyBlocked);
+      } else if (currentSection !== 'admins') {
+        action('BLOCK', 'block', { blocked: true }, 'Block this user?');
+        if (currentSection === 'active') {
+          var alreadyActive = text('button', 'UNBLOCK');
+          alreadyActive.type = 'button';
+          alreadyActive.disabled = true;
+          actions.appendChild(alreadyActive);
+        }
+      }
+      if (currentSection !== 'admins') action('DELETE USER', 'delete', {}, 'Are you sure you want to delete this user?');
+      if (currentSection === 'active') action('RESET DEVICE', 'reset-device', {}, 'Kya aap is user ka device reset karna chahte hain?');
       card.append(text('span', user.name + ' — ' + user.email), status, timer, actions);
       target.appendChild(card);
       cards.push({ user: user, status: status, timer: timer, last: null });
     });
+    if (!users.length) target.appendChild(text('p', 'No users in this section.'));
     function tick() {
       var now = Date.now() + offset;
       var changed = false;
@@ -265,29 +262,54 @@
     } finally {
       usersLoading = false;
       moreButton.disabled = false;
+      if (version !== sectionVersion && ['pending', 'active', 'blocked', 'expired', 'admins'].includes(section)) {
+        refreshUsers().catch(function (error) { message.textContent = error.message; });
+      }
+    }
+  }
+  async function navigate() {
+    var next = location.hash.slice(1);
+    section = ['pending', 'active', 'blocked', 'expired', 'admins', 'prices', 'payments'].includes(next) ? next : '';
+    sectionVersion++;
+    users = [];
+    clearInterval(ticker);
+    document.getElementById('admin-home').classList.toggle('hidden', Boolean(section));
+    document.getElementById('admin-back').classList.toggle('hidden', !section);
+    document.getElementById('settings').classList.toggle('hidden', section !== 'prices' || role !== 'super_admin');
+    document.getElementById('payments-section').classList.toggle('hidden', section !== 'payments');
+    var isUsers = ['pending', 'active', 'blocked', 'expired', 'admins'].includes(section);
+    document.getElementById('user-section').classList.toggle('hidden', !isUsers);
+    if (isUsers) {
+      document.getElementById('user-heading').textContent = { pending: 'New User Request', active: 'Active User', blocked: 'Blocked User', expired: 'Expired Users', admins: 'Admins' }[section];
+      await refreshUsers();
+    } else if (section === 'payments') await refreshPayments();
+    else if (section === 'prices') {
+      if (role !== 'super_admin') { message.textContent = 'Only super admins can change prices.'; return; }
+      await refreshSettings();
     }
   }
   async function showAdmin() {
     var result = await api('/api/membership/admin/me');
     role = result.role;
-    document.getElementById('user-section').classList.remove('hidden');
-    if (role === 'super_admin') {
-      document.getElementById('settings').classList.remove('hidden');
-    }
     login.classList.add('hidden');
     dashboard.classList.remove('hidden');
     document.getElementById('logout').classList.remove('hidden');
     clearInterval(userPoll);
     userPoll = setInterval(function () {
-      if (busyActions) return;
+      if (busyActions || !section) return;
       refreshUsers().catch(function (error) { message.textContent = error.message; });
     }, 10000);
-    var tasks = [refreshPayments(), refreshUsers()];
-    if (role === 'super_admin') tasks.push(refreshSettings());
-    await Promise.all(tasks.map(function (task) {
-      return task.catch(function (error) { message.textContent = error.message; });
-    }));
+    try {
+      var available = (await api('/api/membership/admin/available-plans')).plans;
+      if (!Array.isArray(available)) throw new Error('Invalid plan list.');
+      availablePlans = available;
+    }
+    catch (error) { message.textContent = error.message; }
+    await navigate();
   }
+  window.addEventListener('hashchange', function () {
+    if (role) navigate().catch(function (error) { message.textContent = error.message; });
+  });
   login.addEventListener('submit', async function (event) {
     event.preventDefault();
     var submit = login.querySelector('button[type="submit"]');

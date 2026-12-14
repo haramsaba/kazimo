@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="index-tailwind.css" />
   <script src="site-language.js" defer></script>
-  <script src="country-pricing.js" defer></script>
+  <script src="country-pricing.js?v=20261215-2" defer></script>
   <script src="payment-accounts.js" defer></script>
   <style>
     /* Base page styling */
@@ -1062,7 +1062,7 @@
           <label>Country <select data-price-country required><option value="">Select country</option><option value="IN">India (INR)</option><option value="PK">Pakistan (PKR)</option></select></label>
           <div class="country-pricing-list" data-price-list aria-live="polite">Select a country to see prices.</div>
         </div>
-        <label>Plan <select id="signup-plan" class="signup-control" required><option value="">Select country first</option></select></label>
+        <label>Plan <select id="signup-plan" class="signup-control" required disabled><option value="">Select country first</option></select></label>
         <div id="signup-payment-details" aria-live="polite"></div>
         <input type="text" required placeholder="Your name"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
@@ -1815,7 +1815,7 @@
       var confirmSignup = document.getElementById('signup-confirm');
       var editSignup = document.getElementById('signup-edit');
       var waitingError = document.getElementById('signup-waiting-error');
-      var availablePlans = [], quote, previewUrl, signupCreated = false, submitting = false, waiting = false, pollTimer, pollInFlight = false, notificationWarning = '';
+      var availablePlans = [], planCountry = '', quote, previewUrl, signupCreated = false, submitting = false, waiting = false, pollTimer, pollInFlight = false, notificationWarning = '';
       if (!modal) return;
 
       function setTab(active) {
@@ -1937,13 +1937,16 @@
       }
       signupPricing.addEventListener('country-pricing-update', function (event) {
         var state = event.detail;
-        var previous = signupPlan.value;
+        var previous = state.country === planCountry ? signupPlan.value : '';
+        planCountry = state.country;
         availablePlans = state.plans;
         signupPlan.replaceChildren();
         var placeholder = document.createElement('option');
         placeholder.value = '';
-        placeholder.textContent = state.loading ? 'Loading plans...' : state.error ? 'Unable to load plans' : 'Select a plan';
+        placeholder.textContent = !state.country ? 'Select country first' :
+          state.loading && !state.plans.length ? 'Loading plans...' : state.error ? 'Unable to load plans' : 'Select Plan';
         signupPlan.appendChild(placeholder);
+        var options = 0;
         availablePlans.forEach(function (plan) {
           var rate = plan.rates && plan.rates[state.country];
           if (rate == null || !Number.isFinite(Number(rate)) || Number(rate) <= 0) return;
@@ -1952,7 +1955,9 @@
           option.textContent = plan.name + ' — ' + (state.country === 'PK' ? 'PKR ' : 'INR ') +
             new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(rate);
           signupPlan.appendChild(option);
+          options++;
         });
+        signupPlan.disabled = !state.country || Boolean(state.error) || options === 0;
         signupPlan.value = previous;
         signupDetails.replaceChildren();
         var accounts = window.membershipPaymentAccounts && window.membershipPaymentAccounts[state.country];

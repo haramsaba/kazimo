@@ -53,9 +53,17 @@ Opening the HTML files directly will not enable login or payments.
    after migration; changing India prices no longer changes Pakistan prices.
    The homepage, signup modal and plan page refresh prices while open. If a
    price changes after a customer has paid, they should contact support.
+   Signup collects the country, plan, transaction ID and receipt before the
+   confirmation screen. The account and payment are submitted only after
+   confirmation. If the account is created but payment submission fails,
+   retry from the confirmation screen or sign in and use the Plans page.
+   The waiting screen checks approval every 10 seconds while visible; it can
+   redirect only while the user's session is still valid.
    The admin home separates pending, active, blocked and expired users, with
    separate links for pending payments and admins. Approving a new user or
-   unblocking someone without a valid plan requires choosing a plan duration.
+   unblocking someone without a valid plan requires choosing a plan duration
+   when there is no submitted payment. For a pending payment, approval uses
+   the customer's submitted plan.
    Only super admins can reset devices or delete users. Deleting a user also
    deletes their payment records, receipt files and Supabase Auth account.
    If deletion fails, check whether the user remains blocked before retrying.

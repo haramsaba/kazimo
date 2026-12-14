@@ -18,6 +18,7 @@ module.exports = function registerMembership(app) {
   const cookieOptions = { httpOnly: true, secure, sameSite: 'strict', path: '/' };
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 4 } });
   const loginAttempts = new Map();
+  const refreshingSessions = new Map();
 
   app.use(cookieParser());
   app.use('/api/membership', (req, res, next) => {
@@ -32,11 +33,19 @@ module.exports = function registerMembership(app) {
   }
 
   async function request(url, options, key, keyName) {
-    const response = await fetch(url, {
-      ...options,
-      headers: { apikey: key, ...options.headers }
-    });
-    const text = await response.text();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    let response, text;
+    try {
+      response = await fetch(url, {
+        ...options,
+        signal: controller.signal,
+        headers: { apikey: key, ...options.headers }
+      });
+      text = await response.text();
+    } finally {
+      clearTimeout(timeout);
+    }
     let data = null;
     if (text) {
       try { data = JSON.parse(text); } catch { data = text; }
@@ -170,9 +179,19 @@ module.exports = function registerMembership(app) {
     }
     if (!user && req.cookies.membership_refresh) {
       try {
-        const session = await auth('token?grant_type=refresh_token', {
-          method: 'POST', body: JSON.stringify({ refresh_token: req.cookies.membership_refresh })
-        });
+        const token = req.cookies.membership_refresh;
+        let pending = refreshingSessions.get(token);
+        if (!pending) {
+          pending = auth('token?grant_type=refresh_token', {
+            method: 'POST', body: JSON.stringify({ refresh_token: token })
+          });
+          refreshingSessions.set(token, pending);
+          pending.then(
+            () => setTimeout(() => refreshingSessions.delete(token), 10000).unref(),
+            () => refreshingSessions.delete(token)
+          );
+        }
+        const session = await pending;
         if (!session.access_token || !session.refresh_token || !session.user) throw fail(502, 'Invalid authentication response.');
         setSession(res, session);
         user = session.user;
@@ -181,26 +200,31 @@ module.exports = function registerMembership(app) {
       }
     }
     if (!user || !user.id) {
-      clearSession(res);
       throw fail(401, 'Please sign in.');
     }
     const profile = await profileFor(user.id);
+    profile.adminRole = await adminRole(profile.id);
     const device = req.cookies.membership_device;
     const hash = device && crypto.createHash('sha256').update(device).digest('hex');
-    if ((!hash || !profile.device_hash || hash !== profile.device_hash) && !(await isAdmin(profile.id))) {
+    if ((!hash || !profile.device_hash || hash !== profile.device_hash) && !profile.adminRole) {
       clearSession(res);
       throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
     }
     return profile;
   }
 
-  async function isAdmin(userId) {
+  async function adminRole(userId) {
     const rows = await db('admins', new URLSearchParams({ user_id: 'eq.' + userId, select: 'role' }));
-    return Boolean(rows && rows[0] && ['admin', 'super_admin'].includes(rows[0].role));
+    const role = rows && rows[0] && rows[0].role;
+    return ['admin', 'super_admin'].includes(role) ? role : null;
+  }
+
+  async function isAdmin(userId) {
+    return Boolean(await adminRole(userId));
   }
 
   async function expireIfNeeded(profile) {
-    if (profile.access_enabled && profile.expires_at && Date.parse(profile.expires_at) <= Date.now()) {
+    if (!profile.adminRole && profile.access_enabled && profile.expires_at && Date.parse(profile.expires_at) <= Date.now()) {
       await db('users', new URLSearchParams({
         id: 'eq.' + profile.id, access_enabled: 'eq.true', expires_at: 'lte.' + new Date().toISOString()
       }), { method: 'PATCH', body: JSON.stringify({ access_enabled: false }) });
@@ -210,12 +234,12 @@ module.exports = function registerMembership(app) {
   }
 
   function isActive(profile) {
-    return !profile.blocked && profile.access_enabled && profile.expires_at && Number.isFinite(Date.parse(profile.expires_at)) && Date.parse(profile.expires_at) > Date.now();
+    return Boolean(profile.adminRole) || (!profile.blocked && profile.access_enabled && profile.expires_at && Number.isFinite(Date.parse(profile.expires_at)) && Date.parse(profile.expires_at) > Date.now());
   }
 
   function publicProfile(profile) {
-    return { name: profile.name, email: profile.email, active: Boolean(isActive(profile)), expiresAt: profile.expires_at,
-      expired: Boolean(profile.expires_at && Date.parse(profile.expires_at) <= Date.now()) };
+    return { name: profile.name, email: profile.email, role: profile.adminRole || null, active: Boolean(isActive(profile)), expiresAt: profile.adminRole ? null : profile.expires_at,
+      expired: Boolean(!profile.adminRole && profile.expires_at && Date.parse(profile.expires_at) <= Date.now()) };
   }
 
   function identity(req, res, next) {
@@ -240,8 +264,7 @@ module.exports = function registerMembership(app) {
     return function (req, res, next) {
       identity(req, res, () => {
         wrap(async (requestReq, responseRes) => {
-          const rows = await db('admins', new URLSearchParams({ user_id: 'eq.' + requestReq.membership.id, select: 'role' }));
-          const role = rows && rows[0] && rows[0].role;
+          const role = requestReq.membership.adminRole;
           if (!role || (requiredSuper && role !== 'super_admin')) throw fail(403, 'Admin permission required.');
           requestReq.adminRole = role;
           next();
@@ -250,18 +273,19 @@ module.exports = function registerMembership(app) {
     };
   }
 
-  async function establishSession(req, res, session) {
+  async function establishSession(req, res, session, knownRole) {
     if (!session || !session.user || !session.access_token || !session.refresh_token) {
       throw fail(400, 'Email confirmation is enabled. Confirm your email, then sign in.');
     }
     const profile = await ensureProfile(session.user);
+    profile.adminRole = knownRole === undefined ? await adminRole(profile.id) : knownRole;
     const device = req.cookies.membership_device || crypto.randomBytes(32).toString('hex');
     const deviceHash = crypto.createHash('sha256').update(device).digest('hex');
     const bound = await service('/rest/v1/rpc/membership_bind_device', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_user_id: profile.id, p_device_hash: deviceHash })
     });
-    if (bound !== true && !(await isAdmin(profile.id))) throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
+    if (bound !== true && !profile.adminRole) throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
     res.cookie('membership_device', device, { ...cookieOptions, maxAge: 365 * 24 * 60 * 60 * 1000 });
     setSession(res, session);
     return publicProfile(await expireIfNeeded(profile));
@@ -294,16 +318,15 @@ module.exports = function registerMembership(app) {
     const password = String(req.body.password || '');
     if (!email || !password) throw fail(400, 'Email and password are required.');
     const session = await auth('token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
-    await establishSession(req, res, session);
-    try {
-      const rows = await db('admins', new URLSearchParams({ user_id: 'eq.' + session.user.id, select: 'role' }));
-      const role = rows && rows[0] && rows[0].role;
-      if (role !== 'admin' && role !== 'super_admin') throw fail(403, 'Admin permission required.');
-      res.json({ role });
-    } catch (error) {
-      clearSession(res);
-      throw error;
+    if (!session || !session.user || !session.user.id) throw fail(502, 'Invalid authentication response.');
+    let role = await adminRole(session.user.id);
+    if (!role) {
+      await new Promise(resolve => setTimeout(resolve, 2500));
+      role = await adminRole(session.user.id);
     }
+    if (!role) throw fail(403, 'Admin permission required.');
+    await establishSession(req, res, session, role);
+    res.json({ role });
   }));
 
   app.post('/api/membership/logout', requireSameOrigin, (req, res) => {
@@ -312,8 +335,17 @@ module.exports = function registerMembership(app) {
   });
   app.get('/api/membership/me', identity, (req, res) => res.json({ user: publicProfile(req.membership) }));
   app.get('/api/membership/plans', ensureConfigured, wrap(async (req, res) => {
-    const plans = await db('plans', new URLSearchParams({ select: 'id,name,plan_days,price_inr,exchange_rate', enabled: 'eq.true', order: 'plan_days.asc' }));
-    res.json({ plans });
+    const [plans, rates] = await Promise.all([
+      db('plans', new URLSearchParams({ select: 'id,name,plan_days', enabled: 'eq.true', order: 'plan_days.asc' })),
+      db('country_rates', new URLSearchParams({ select: 'country,plan_id,rate' }))
+    ]);
+    const byPlan = new Map(plans.map(plan => [plan.id, { ...plan, rates: { IN: null, PK: null } }]));
+    rates.forEach(row => {
+      const plan = byPlan.get(row.plan_id);
+      if (plan && ['IN', 'PK'].includes(row.country)) plan.rates[row.country] = Number(row.rate);
+    });
+    res.set('Cache-Control', 'no-store');
+    res.json({ plans: Array.from(byPlan.values()) });
   }));
 
   function imageType(buffer) {
@@ -355,8 +387,13 @@ module.exports = function registerMembership(app) {
     const plans = await db('plans', new URLSearchParams({ id: 'eq.' + planId, enabled: 'eq.true', select: '*' }));
     if (!plans || !plans[0]) throw fail(400, 'Plan is unavailable.');
     const plan = plans[0];
-    const amount = country === 'IN' ? Number(plan.price_inr) : Math.round(Number(plan.price_inr) * Number(plan.exchange_rate) * 100) / 100;
+    const rates = await db('country_rates', new URLSearchParams({ country: 'eq.' + country, plan_id: 'eq.' + planId, select: 'rate' }));
+    const amount = rates && rates[0] ? Number(rates[0].rate) : NaN;
     if (!Number.isFinite(amount) || amount <= 0) throw fail(500, 'Invalid plan pricing.');
+    const expectedAmount = Number(req.body.expectedAmount);
+    if (!Number.isFinite(expectedAmount) || expectedAmount !== amount) {
+      throw fail(409, 'The plan price has changed. Check the current price; if you already paid, contact support.');
+    }
     const bucketSettings = await service('/storage/v1/bucket/' + encodeURIComponent(bucket));
     if (!bucketSettings || bucketSettings.public !== false) throw fail(503, 'Private receipt storage is not configured.');
     const path = req.membership.id + '/' + crypto.randomUUID() + '.' + extension;
@@ -414,11 +451,32 @@ module.exports = function registerMembership(app) {
   }));
 
   app.get('/api/membership/admin/users', admin(false), wrap(async (req, res) => {
-    await db('users', new URLSearchParams({ access_enabled: 'eq.true', expires_at: 'lte.' + new Date().toISOString() }), {
-      method: 'PATCH', body: JSON.stringify({ access_enabled: false })
-    });
-    const users = await db('users', new URLSearchParams({ select: 'id,name,email,access_enabled,blocked,expires_at,created_at', order: 'created_at.desc' }));
-    res.json({ users, serverTime: new Date().toISOString(), role: req.adminRole });
+    const beforeTime = req.query.beforeTime;
+    const beforeId = req.query.beforeId;
+    const userId = req.query.userId;
+    if (userId && !/^[0-9a-f-]{36}$/i.test(userId)) throw fail(400, 'Invalid user.');
+    if ((beforeTime || beforeId) && (!beforeTime || !beforeId ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(beforeTime) ||
+        !Number.isFinite(Date.parse(beforeTime)) ||
+        !/^[0-9a-f-]{36}$/i.test(beforeId))) throw fail(400, 'Invalid page cursor.');
+    const columns = 'id,name,email,access_enabled,expires_at,created_at';
+    const params = new URLSearchParams({ order: 'created_at.desc,id.desc', limit: '20' });
+    if (userId) params.set('id', 'eq.' + userId);
+    if (beforeTime) params.set('or', '(created_at.lt.' + beforeTime + ',and(created_at.eq.' + beforeTime + ',id.lt.' + beforeId + '))');
+    let users, needsMigration = false;
+    params.set('select', columns + ',blocked');
+    try { users = await db('users', params); }
+    catch (error) {
+      if (!/42703/.test(error.providerDetail || '')) throw error;
+      needsMigration = true;
+      params.set('select', columns);
+      users = await db('users', params);
+    }
+    const ids = users.map(user => user.id);
+    const admins = ids.length ? await db('admins', new URLSearchParams({ user_id: 'in.(' + ids.join(',') + ')', select: 'user_id,role' })) : [];
+    const roles = new Map(admins.map(row => [row.user_id, row.role]));
+    users.forEach(user => { user.role = roles.get(user.id) || null; });
+    res.json({ users, hasMore: users.length === 20, needsMigration, serverTime: new Date().toISOString(), role: req.adminRole });
   }));
   app.post('/api/membership/admin/users/:id/block', requireSameOrigin, admin(false), wrap(async (req, res) => {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id) || typeof req.body.blocked !== 'boolean') throw fail(400, 'Invalid request.');
@@ -439,21 +497,30 @@ module.exports = function registerMembership(app) {
     if (!result || !result.length) throw fail(404, 'User not found.');
     res.json({ ok: true });
   }));
-  app.post('/api/membership/admin/plans/:id', requireSameOrigin, admin(true), wrap(async (req, res) => {
-    const price = Number(req.body.priceInr);
-    if (!/^[0-9a-f-]{36}$/i.test(req.params.id) || !Number.isFinite(price) || price <= 0 || price > 10000000) throw fail(400, 'Invalid price.');
-    const result = await db('plans', new URLSearchParams({ id: 'eq.' + req.params.id }), {
-      method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ price_inr: price })
+  app.post('/api/membership/admin/country-rates', requireSameOrigin, admin(true), wrap(async (req, res) => {
+    const country = req.body.country;
+    const rates = req.body.rates;
+    if (!['IN', 'PK'].includes(country) || !Array.isArray(rates) || !rates.length || rates.length > 100) throw fail(400, 'Invalid country or rates.');
+    const ids = new Set();
+    const rows = rates.map(item => {
+      const rate = item && item.rate;
+      if (!item || typeof item.planId !== 'string' || !/^[0-9a-f-]{8}-[0-9a-f-]{4}-[0-9a-f-]{4}-[0-9a-f-]{4}-[0-9a-f-]{12}$/i.test(item.planId) || ids.has(item.planId) ||
+          typeof rate !== 'number' ||
+          !Number.isFinite(rate) || rate <= 0 || rate > 10000000 || Math.abs(rate * 100 - Math.round(rate * 100)) > 1e-6) {
+        throw fail(400, 'Invalid plan rate.');
+      }
+      ids.add(item.planId);
+      return { country, plan_id: item.planId, rate };
     });
-    if (!result || !result.length) throw fail(404, 'Plan not found.');
+    const plans = await db('plans', new URLSearchParams({ id: 'in.(' + Array.from(ids).join(',') + ')', enabled: 'eq.true', select: 'id' }));
+    if (plans.length !== ids.size) throw fail(400, 'One or more plans are unavailable.');
+    await db('country_rates', new URLSearchParams({ on_conflict: 'country,plan_id' }), {
+      method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(rows)
+    });
     res.json({ ok: true });
   }));
-  app.post('/api/membership/admin/exchange-rate', requireSameOrigin, admin(true), wrap(async (req, res) => {
-    const rate = Number(req.body.rate);
-    if (!Number.isFinite(rate) || rate <= 0 || rate > 10000) throw fail(400, 'Invalid exchange rate.');
-    await db('plans', new URLSearchParams({ id: 'not.is.null' }), { method: 'PATCH', body: JSON.stringify({ exchange_rate: rate }) });
-    res.json({ ok: true });
-  }));
+  app.post(['/api/membership/admin/plans/:id', '/api/membership/admin/exchange-rate'], requireSameOrigin, admin(true),
+    (req, res) => res.status(410).json({ error: 'Use country-specific plan rates instead.' }));
 
   app.use('/api/membership', (error, req, res, next) => {
     if (error instanceof multer.MulterError) {

@@ -5,7 +5,7 @@ Opening the HTML files directly will not enable login or payments.
 
 1. BACK UP FIRST
    membership-schema.sql DELETES ALL EXISTING DATA in public.users,
-   public.payments, public.admins and public.plans before recreating them.
+   public.payments, public.admins, public.plans and public.country_rates before recreating them.
    It does not delete auth.users or intentionally change other tables. It uses
    DROP without CASCADE, so it will fail rather than delete unrelated dependencies.
    Back up and review the script before running it in the Supabase SQL Editor.
@@ -43,11 +43,16 @@ Opening the HTML files directly will not enable login or payments.
    Check that one row was inserted or updated. To add a normal admin, the person
    must first sign up; use the same SQL with their email and role 'admin'.
    For an existing installation, run membership-admin-expiry.sql in the SQL
-   Editor to clear existing admin expiry dates and prevent future ones. This
-   migration preserves existing users and payments; do not rerun the destructive
+   Editor to clear existing admin expiry dates and prevent future ones. Also run
+   membership-country-rates.sql to initialize India and Pakistan prices from
+   the existing prices and exchange rates. Both migrations preserve existing
+   users and payments; do not rerun the destructive
    membership-schema.sql on a populated installation.
    Open /admin on your website to review pending payments. Only super admins
-   can change prices, the INR-to-PKR rate, or reset devices.
+   can change country-specific prices or reset devices. Prices are independent
+   after migration; changing India prices no longer changes Pakistan prices.
+   The homepage, signup modal and plan page refresh prices while open. If a
+   price changes after a customer has paid, they should contact support.
 
 5. TELEGRAM (OPTIONAL)
    Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID locally and restart the server.

@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="index-tailwind.css" />
   <script src="site-language.js" defer></script>
-  <script src="country-pricing.js?v=20261215-2" defer></script>
+  <script src="country-pricing.js?v=20261215-3" defer></script>
   <script src="payment-accounts.js" defer></script>
   <style>
     /* Base page styling */
@@ -1058,11 +1058,9 @@
       <!-- Sign Up -->
       <form id="form-signup" class="hidden flex flex-col gap-3">
         <div class="country-pricing" data-country-pricing>
-          <h2>Membership Prices</h2>
           <label>Country <select data-price-country required><option value="">Select country</option><option value="IN">India (INR)</option><option value="PK">Pakistan (PKR)</option></select></label>
-          <div class="country-pricing-list" data-price-list aria-live="polite">Select a country to see prices.</div>
         </div>
-        <label>Plan <select id="signup-plan" class="signup-control" required disabled><option value="">Select country first</option></select></label>
+        <label>Plan <select id="signup-plan" class="signup-control" required disabled><option value="">Select your plan</option></select></label>
         <div id="signup-payment-details" aria-live="polite"></div>
         <input type="text" required placeholder="Your name"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
@@ -1943,8 +1941,8 @@
         signupPlan.replaceChildren();
         var placeholder = document.createElement('option');
         placeholder.value = '';
-        placeholder.textContent = !state.country ? 'Select country first' :
-          state.loading && !state.plans.length ? 'Loading plans...' : state.error ? 'Unable to load plans' : 'Select Plan';
+        placeholder.textContent = !state.country ? 'Select your plan' :
+          state.loading && !state.plans.length ? 'Loading plans...' : state.error ? 'Unable to load plans' : 'Select your plan';
         signupPlan.appendChild(placeholder);
         var options = 0;
         availablePlans.forEach(function (plan) {

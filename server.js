@@ -18,7 +18,7 @@ app.use(['/api/history', '/api/aviator', '/api/luckyjet'], membership.active);
 app.use((req, res, next) => {
   const protectedPages = ['/dashboard.html', '/aviator.html', '/luckyjet.html', '/calculation.html'];
   const publicFiles = ['/index.html', '/dashboard.html', '/aviator.html', '/luckyjet.html', '/calculation.html',
-    '/plans.html', '/admin.html', '/site-language.js', '/calculation-translation.js', '/plans.js', '/admin.js',
+    '/plans.html', '/admin.html', '/site-language.js', '/calculation-translation.js', '/plans.js', '/admin.js', '/country-pricing.js',
     '/index-tailwind.css', '/game-tailwind.css', '/white-theme.css', '/membership.css', '/aviator.png', '/luckyjet.png', '/kazimo-logo.jpg',
     '/naaz-blue-smoke.jpg', '/naaz-mr-pink.jpeg', '/hero-design.jpg', '/hero-design.png', '/lucky-footer.jpeg',
     '/kazimo-naaz-background.jpeg'];
@@ -78,7 +78,7 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
 const SUPABASE_REST_URL = new URL('/rest/v1/', SUPABASE_URL).toString().replace(/\/$/, '');
 const ROUND_TABLES = { aviator: 'aviator_rounds', luckyjet: 'luckyjet_rounds' };
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'PINKADMIN2026';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const USERS_FILE = path.join(__dirname, 'access-users.json');
 
 function getAviatorRoundId(item) {
@@ -407,7 +407,7 @@ app.post('/api/access/verify', (req, res) => {
 // --- ADMIN APIs ---
 app.post('/api/admin/login', (req, res) => {
   const password = String(req.body.password || '');
-  if (password !== ADMIN_PASSWORD) {
+  if (!ADMIN_PASSWORD || password !== ADMIN_PASSWORD) {
     return res.status(401).json({ ok: false, error: 'Galat admin password' });
   }
   const token = crypto.randomBytes(24).toString('hex');

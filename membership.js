@@ -204,6 +204,7 @@ module.exports = function registerMembership(app) {
     }
     const profile = await profileFor(user.id);
     profile.adminRole = await adminRole(profile.id);
+    if (profile.blocked && !profile.adminRole) throw fail(403, 'Your account is blocked. Contact support.');
     const device = req.cookies.membership_device;
     const hash = device && crypto.createHash('sha256').update(device).digest('hex');
     if ((!hash || !profile.device_hash || hash !== profile.device_hash) && !profile.adminRole) {
@@ -279,6 +280,7 @@ module.exports = function registerMembership(app) {
     }
     const profile = await ensureProfile(session.user);
     profile.adminRole = knownRole === undefined ? await adminRole(profile.id) : knownRole;
+    if (profile.blocked && !profile.adminRole) throw fail(403, 'Your account is blocked. Contact support.');
     const device = req.cookies.membership_device || crypto.randomBytes(32).toString('hex');
     const deviceHash = crypto.createHash('sha256').update(device).digest('hex');
     const bound = await service('/rest/v1/rpc/membership_bind_device', {
@@ -421,6 +423,10 @@ module.exports = function registerMembership(app) {
   }));
 
   app.get('/api/membership/admin/me', admin(false), (req, res) => res.json({ role: req.adminRole }));
+  app.get('/api/membership/admin/available-plans', admin(false), wrap(async (req, res) => {
+    const plans = await db('plans', new URLSearchParams({ select: 'id,name,plan_days', enabled: 'eq.true', order: 'plan_days.asc' }));
+    res.json({ plans });
+  }));
   app.get('/api/membership/admin/payments', admin(false), wrap(async (req, res) => {
     const payments = await db('payments', new URLSearchParams({ select: '*,users(name,email)', status: 'eq.pending', order: 'created_at.desc' }));
     res.json({ payments });
@@ -454,6 +460,8 @@ module.exports = function registerMembership(app) {
     const beforeTime = req.query.beforeTime;
     const beforeId = req.query.beforeId;
     const userId = req.query.userId;
+    const status = req.query.status;
+    if (status && !['pending', 'active', 'blocked', 'expired', 'admins'].includes(status)) throw fail(400, 'Invalid user status.');
     if (userId && !/^[0-9a-f-]{36}$/i.test(userId)) throw fail(400, 'Invalid user.');
     if ((beforeTime || beforeId) && (!beforeTime || !beforeId ||
         !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(beforeTime) ||
@@ -461,13 +469,28 @@ module.exports = function registerMembership(app) {
         !/^[0-9a-f-]{36}$/i.test(beforeId))) throw fail(400, 'Invalid page cursor.');
     const columns = 'id,name,email,access_enabled,expires_at,created_at';
     const params = new URLSearchParams({ order: 'created_at.desc,id.desc', limit: '20' });
+    if (status) {
+      const adminRows = await db('admins', new URLSearchParams({ select: 'user_id' }));
+      if (status === 'admins' && !adminRows.length) return res.json({ users: [], hasMore: false, serverTime: new Date().toISOString(), role: req.adminRole });
+      if (adminRows.length) params.set('id', (status === 'admins' ? 'in.(' : 'not.in.(') + adminRows.map(row => row.user_id).join(',') + ')');
+      if (status === 'blocked') params.set('blocked', 'eq.true');
+      else if (status !== 'admins') {
+        params.set('blocked', 'eq.false');
+        if (status === 'pending') params.set('expires_at', 'is.null');
+        if (status === 'active') {
+          params.set('access_enabled', 'eq.true');
+          params.set('expires_at', 'gt.' + new Date().toISOString());
+        }
+        if (status === 'expired') params.set('and', '(or(expires_at.lte.' + new Date().toISOString() + ',and(access_enabled.eq.false,expires_at.not.is.null)))');
+      }
+    }
     if (userId) params.set('id', 'eq.' + userId);
     if (beforeTime) params.set('or', '(created_at.lt.' + beforeTime + ',and(created_at.eq.' + beforeTime + ',id.lt.' + beforeId + '))');
     let users, needsMigration = false;
     params.set('select', columns + ',blocked');
     try { users = await db('users', params); }
     catch (error) {
-      if (!/42703/.test(error.providerDetail || '')) throw error;
+      if (status || !/42703/.test(error.providerDetail || '')) throw error;
       needsMigration = true;
       params.set('select', columns);
       users = await db('users', params);
@@ -478,15 +501,73 @@ module.exports = function registerMembership(app) {
     users.forEach(user => { user.role = roles.get(user.id) || null; });
     res.json({ users, hasMore: users.length === 20, needsMigration, serverTime: new Date().toISOString(), role: req.adminRole });
   }));
+  async function selectedPlanDays(planId) {
+    if (typeof planId !== 'string' || !/^[0-9a-f-]{36}$/i.test(planId)) throw fail(400, 'Select an available plan.');
+    const plans = await db('plans', new URLSearchParams({ id: 'eq.' + planId, enabled: 'eq.true', select: 'plan_days' }));
+    if (!plans.length || !Number.isInteger(plans[0].plan_days) || plans[0].plan_days <= 0) throw fail(400, 'Plan is unavailable.');
+    return plans[0].plan_days;
+  }
+  app.post('/api/membership/admin/users/:id/approve', requireSameOrigin, admin(false), wrap(async (req, res) => {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id) || await isAdmin(req.params.id)) throw fail(400, 'Invalid user.');
+    const days = await selectedPlanDays(req.body.planId);
+    const result = await db('users', new URLSearchParams({ id: 'eq.' + req.params.id, blocked: 'eq.false', expires_at: 'is.null' }), {
+      method: 'PATCH', headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ access_enabled: true, expires_at: new Date(Date.now() + days * 86400000).toISOString() })
+    });
+    if (!result.length) throw fail(409, 'User is no longer pending or is blocked.');
+    res.json({ ok: true });
+  }));
   app.post('/api/membership/admin/users/:id/block', requireSameOrigin, admin(false), wrap(async (req, res) => {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id) || typeof req.body.blocked !== 'boolean') throw fail(400, 'Invalid request.');
-    if (req.body.blocked && await isAdmin(req.params.id)) throw fail(400, 'Admin accounts cannot be blocked.');
+    if (await isAdmin(req.params.id)) throw fail(400, 'Admin accounts cannot be blocked or unblocked here.');
     const rows = await db('users', new URLSearchParams({ id: 'eq.' + req.params.id, select: 'expires_at' }));
     if (!rows || !rows[0]) throw fail(404, 'User not found.');
     const live = Boolean(rows[0].expires_at && Date.parse(rows[0].expires_at) > Date.now());
+    let expiresAt = rows[0].expires_at;
+    if (!req.body.blocked && !live) {
+      const days = await selectedPlanDays(req.body.planId);
+      expiresAt = new Date(Date.now() + days * 86400000).toISOString();
+    }
     await db('users', new URLSearchParams({ id: 'eq.' + req.params.id }), {
-      method: 'PATCH', body: JSON.stringify({ blocked: req.body.blocked, access_enabled: req.body.blocked ? false : live })
+      method: 'PATCH', body: JSON.stringify({ blocked: req.body.blocked, access_enabled: !req.body.blocked, expires_at: expiresAt })
     });
+    res.json({ ok: true });
+  }));
+  app.post('/api/membership/admin/users/:id/delete', requireSameOrigin, admin(true), wrap(async (req, res) => {
+    const id = req.params.id;
+    if (!/^[0-9a-f-]{36}$/i.test(id) || await isAdmin(id)) throw fail(400, 'Admin accounts cannot be deleted here.');
+    const users = await db('users', new URLSearchParams({ id: 'eq.' + id, select: 'id' }));
+    if (!users.length) throw fail(404, 'User not found.');
+    await db('users', new URLSearchParams({ id: 'eq.' + id }), {
+      method: 'PATCH', body: JSON.stringify({ blocked: true, access_enabled: false })
+    });
+    try {
+      let previousFirst;
+      while (true) {
+        const objects = await service('/storage/v1/object/list/' + encodeURIComponent(bucket), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prefix: id + '/', limit: 100, offset: 0 })
+        });
+        if (!Array.isArray(objects)) throw new Error('Invalid receipt list');
+        if (!objects.length) break;
+        if (objects[0].name === previousFirst) throw new Error('Receipt deletion made no progress');
+        previousFirst = objects[0].name;
+        const paths = objects.map(object => {
+          if (!object.name || !/^[0-9a-f-]{36}\.(png|jpg|webp)$/i.test(object.name)) throw new Error('Unexpected receipt name');
+          return id + '/' + object.name;
+        });
+        await service('/storage/v1/object/' + encodeURIComponent(bucket), {
+          method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: paths })
+        });
+      }
+      await db('payments', new URLSearchParams({ user_id: 'eq.' + id }), { method: 'DELETE' });
+      await service('/auth/v1/admin/users/' + encodeURIComponent(id), { method: 'DELETE' });
+    } catch (error) {
+      console.error('Unable to complete user deletion:', error.message, error.providerDetail || '');
+      const failure = fail(502, 'Deletion may be incomplete. Check the user status and retry if needed.');
+      failure.expose = true;
+      throw failure;
+    }
     res.json({ ok: true });
   }));
   app.post('/api/membership/admin/users/:id/reset-device', requireSameOrigin, admin(true), wrap(async (req, res) => {

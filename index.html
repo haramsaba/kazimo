@@ -26,6 +26,10 @@
                   linear-gradient(180deg, #05050a 0%, #070710 55%, #05050b 100%);
       overflow-x: hidden;
     }
+    .auth-password { position: relative; }
+    .auth-password input { width: 100%; box-sizing: border-box; padding-right: 3rem; }
+    .auth-password button { position: absolute; right: .75rem; top: 50%; transform: translateY(-50%); color: white; }
+    .auth-password svg { width: 1.25rem; height: 1.25rem; }
 
     /* Flowing background light trails canvas */
     #light-trails-canvas {
@@ -166,7 +170,7 @@
         radial-gradient(ellipse at 50% 45%, rgba(0, 153, 255, 0.12), transparent 62%),
         radial-gradient(ellipse at 82% 18%, rgba(65, 110, 255, 0.1), transparent 48%),
         linear-gradient(rgba(5, 5, 10, 0.18), rgba(5, 5, 10, 0.18)),
-        url("naaz-blue-smoke.jpg") !important;
+        url("kazimo-naaz-background.jpeg") !important;
       background-size: cover, cover, cover, 96% auto !important;
       background-position: center, center, center, center !important;
       background-repeat: no-repeat, no-repeat, no-repeat, no-repeat !important;
@@ -1018,8 +1022,8 @@
       <form id="form-signin" class="flex flex-col gap-3">
         <input type="email" required placeholder="you@email.com"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
-        <input type="password" required placeholder="Password"
-          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
+        <div class="auth-password"><input name="password" type="password" required placeholder="Password" autocomplete="current-password"
+          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" /><button type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <button type="submit"
           class="rounded-full bg-gradient-to-b from-pink-400 to-pink-600 px-6 py-2.5 text-sm font-semibold uppercase tracking-wide2 text-white hover:from-pink-300 hover:to-pink-500 transition-all">
           Sign In
@@ -1036,8 +1040,8 @@
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
         <input type="email" required placeholder="you@email.com"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
-        <input type="password" required placeholder="Password"
-          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
+        <div class="auth-password"><input name="password" type="password" required placeholder="Password" autocomplete="new-password"
+          class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" /><button type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <button type="submit"
           class="rounded-full bg-gradient-to-b from-pink-400 to-pink-600 px-6 py-2.5 text-sm font-semibold uppercase tracking-wide2 text-white hover:from-pink-300 hover:to-pink-500 transition-all">
           Create Account
@@ -1815,20 +1819,30 @@
 
       [formSignin, formSignup].forEach(function (f) {
         if (!f) return;
+        var password = f.querySelector('input[name="password"]');
+        var toggle = f.querySelector('[data-password-toggle]');
+        toggle.addEventListener('click', function () {
+          var show = password.type === 'password';
+          password.type = show ? 'text' : 'password';
+          toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+          toggle.setAttribute('aria-pressed', String(show));
+        });
         f.addEventListener('submit', async function (e) {
           e.preventDefault();
           var submit = f.querySelector('button[type="submit"]');
           var body = {
             email: f.querySelector('input[type="email"]').value,
-            password: f.querySelector('input[type="password"]').value
+            password: password.value
           };
           if (f === formSignup) body.name = f.querySelector('input[type="text"]').value;
           submit.disabled = true;
           msg.textContent = 'Please wait...';
           msg.classList.remove('hidden');
+          var controller = new AbortController();
+          var timeout = setTimeout(function () { controller.abort(); }, 20000);
           try {
             var response = await fetch('/api/membership/' + (f === formSignup ? 'signup' : 'login'), {
-              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal
             });
             var result = await response.json();
             if (!response.ok) throw new Error(result.error || 'Unable to sign in.');
@@ -1836,7 +1850,9 @@
             window.location.href = result.user.active ? 'Dashboard.html' : 'plans.html';
           } catch (error) {
             console.error('Authentication failed:', error);
-            msg.textContent = error.message || 'Unable to sign in.';
+            msg.textContent = error.name === 'AbortError' ? 'Request timed out. Please try again.' : error.message || 'Unable to sign in.';
+          } finally {
+            clearTimeout(timeout);
             submit.disabled = false;
           }
         });

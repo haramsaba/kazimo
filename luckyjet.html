@@ -7,20 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <script src="https://cdn.tailwindcss.com" defer></script>
-  <script>
-    window.tailwind = window.tailwind || {};
-    window.tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
-          colors: { void: '#05050a', abyss: '#070710' },
-          letterSpacing: { ultra: '0.26em', wide2: '0.18em' },
-        },
-      },
-    };
-  </script>
   <script src="site-language.js" defer></script>
   <style>
     html {
@@ -1235,6 +1221,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="game-tailwind.css" />
 </head>
 <body data-game="luckyjet" class="relative selection:bg-pink-500/30 selection:text-pink-200">
   <canvas id="light-trails-canvas" aria-hidden="true"></canvas>

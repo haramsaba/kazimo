@@ -19,7 +19,15 @@
       <button class="primary" type="submit">Admin Sign In</button>
     </form>
     <div id="dashboard" class="hidden">
-      <section class="panel"><div class="row"><h2>Pending Payments</h2><button id="refresh" type="button">Refresh</button></div><div id="payments" class="stack"></div></section>
+      <nav id="admin-home" class="panel stack">
+        <a class="admin-nav" href="#pending">New User Request</a>
+        <a class="admin-nav" href="#active">Active User</a>
+        <a class="admin-nav" href="#blocked">Blocked User</a>
+        <a class="admin-nav" href="#prices">Plan Price</a>
+        <div class="row"><a href="#payments">Pending Payments</a><a href="#expired">Expired Users</a><a href="#admins">Admins</a></div>
+      </nav>
+      <a id="admin-back" class="hidden" href="#">&#8592; Admin home</a>
+      <section id="payments-section" class="panel hidden"><div class="row"><h2>Pending Payments</h2><button id="refresh" type="button">Refresh</button></div><div id="payments" class="stack"></div></section>
       <section id="settings" class="panel hidden">
         <h2>Plan Prices</h2>
         <label for="price-country">Country
@@ -27,7 +35,7 @@
         </label>
         <div id="plan-settings" class="stack"></div>
       </section>
-      <section id="user-section" class="panel hidden"><h2>Users</h2><div id="users" class="stack"></div><button id="load-more" type="button" class="hidden">Load More</button></section>
+      <section id="user-section" class="panel hidden"><h2 id="user-heading">Users</h2><div id="users" class="stack"></div><button id="load-more" type="button" class="hidden">Load More</button></section>
     </div>
   </main>
 </body>

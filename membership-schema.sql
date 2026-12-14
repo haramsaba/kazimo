@@ -1,9 +1,11 @@
 -- WARNING: This transaction deletes and replaces ALL DATA in public.users,
--- public.payments, public.admins and public.plans. Back up these tables first.
+-- public.payments, public.admins, public.plans and public.country_rates.
+-- Back up these tables first.
 -- DROP uses RESTRICT, not CASCADE; unrelated dependencies make it fail.
 BEGIN;
 
 DROP TABLE IF EXISTS public.payments;
+DROP TABLE IF EXISTS public.country_rates;
 DROP TABLE IF EXISTS public.admins;
 DROP TABLE IF EXISTS public.users;
 DROP TABLE IF EXISTS public.plans;
@@ -35,6 +37,13 @@ CREATE TABLE public.plans (
   enabled boolean NOT NULL DEFAULT true
 );
 
+CREATE TABLE public.country_rates (
+  country text NOT NULL CHECK (country IN ('IN', 'PK')),
+  plan_id uuid NOT NULL REFERENCES public.plans(id) ON DELETE CASCADE,
+  rate numeric(20,2) NOT NULL CHECK (rate > 0),
+  PRIMARY KEY (country, plan_id)
+);
+
 CREATE TABLE public.payments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES public.users(id) ON DELETE RESTRICT,
@@ -61,20 +70,49 @@ INSERT INTO public.plans (name, plan_days, price_inr, exchange_rate) VALUES
   ('6 Month', 180, 3600, 3.30),
   ('12 Months', 365, 7200, 3.30);
 
+INSERT INTO public.country_rates (country, plan_id, rate)
+SELECT country, id, CASE WHEN country = 'IN' THEN price_inr ELSE round(price_inr * exchange_rate, 2) END
+FROM public.plans CROSS JOIN (VALUES ('IN'), ('PK')) AS countries(country);
+
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.payments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.country_rates ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.users, public.payments, public.admins, public.plans FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.country_rates FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.plans TO anon, authenticated;
 GRANT SELECT (id, name, email, access_enabled, blocked, expires_at, created_at) ON public.users TO authenticated;
 GRANT SELECT ON public.payments TO authenticated;
 GRANT ALL ON public.users, public.payments, public.admins, public.plans TO service_role;
+GRANT ALL ON public.country_rates TO service_role;
 
 CREATE POLICY membership_enabled_plans ON public.plans FOR SELECT TO anon, authenticated USING (enabled);
 CREATE POLICY membership_own_profile ON public.users FOR SELECT TO authenticated USING (id = auth.uid());
 CREATE POLICY membership_own_payments ON public.payments FOR SELECT TO authenticated USING (user_id = auth.uid());
+
+CREATE OR REPLACE FUNCTION public.membership_keep_admin_expiry_null()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.admins WHERE user_id = NEW.id) THEN
+    NEW.expires_at := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER membership_admin_expiry_guard BEFORE UPDATE OF expires_at ON public.users
+FOR EACH ROW EXECUTE FUNCTION public.membership_keep_admin_expiry_null();
+
+CREATE OR REPLACE FUNCTION public.membership_clear_admin_expiry()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+  UPDATE public.users SET expires_at = NULL WHERE id = NEW.user_id AND expires_at IS NOT NULL;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER membership_admin_expiry_on_grant AFTER INSERT OR UPDATE OF role ON public.admins
+FOR EACH ROW EXECUTE FUNCTION public.membership_clear_admin_expiry();
 
 CREATE OR REPLACE FUNCTION public.membership_bind_device(p_user_id uuid, p_device_hash text)
 RETURNS boolean

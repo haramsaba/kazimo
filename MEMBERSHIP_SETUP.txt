@@ -42,6 +42,10 @@ Opening the HTML files directly will not enable login or payments.
 
    Check that one row was inserted or updated. To add a normal admin, the person
    must first sign up; use the same SQL with their email and role 'admin'.
+   For an existing installation, run membership-admin-expiry.sql in the SQL
+   Editor to clear existing admin expiry dates and prevent future ones. This
+   migration preserves existing users and payments; do not rerun the destructive
+   membership-schema.sql on a populated installation.
    Open /admin on your website to review pending payments. Only super admins
    can change prices, the INR-to-PKR rate, or reset devices.
 
@@ -63,6 +67,19 @@ Opening the HTML files directly will not enable login or payments.
    knows its URL, so website access control cannot protect that feed itself.
 
 Local automated checks: node --test tests\membership.test.js tests\server.test.js
+After changing Tailwind classes in Aviator.html or luckyjet.html, run
+npm run build:game-css and include the updated game-tailwind.css.
+
+Session tokens are stored in HttpOnly cookies, not browser localStorage. The
+server refreshes them automatically when needed; Supabase session revocation,
+refresh-token expiry, or clearing browser cookies still requires a new sign-in.
+Run a single server instance for coordinated refreshes, or provide shared
+refresh coordination before scaling to multiple instances. Admin users are
+refreshed every 10 seconds while the panel is open.
+
+The server creates profiles with its service-role key and ordinary users can
+SELECT their own profile under RLS. Direct browser INSERT is intentionally not
+granted: allowing unrestricted profile inserts could grant paid access.
 
 If Supabase rejects MEMBERSHIP_PUBLISHABLE_KEY, copy the publishable key for
 this same project from its Supabase API Keys page into your local .env, then

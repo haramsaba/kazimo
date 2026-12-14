@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build:index-css": "tailwindcss -i index-tailwind.input.css -o index-tailwind.css --minify"
+    "build:index-css": "tailwindcss -i index-tailwind.input.css -o index-tailwind.css --minify",
+    "build:game-css": "tailwindcss -i index-tailwind.input.css -o game-tailwind.css --content \"Aviator.html,luckyjet.html,site-language.js\" --minify"
   },
   "devDependencies": {
     "tailwindcss": "3.4.17"

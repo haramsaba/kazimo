@@ -11,6 +11,8 @@
     widgets.forEach(function (widget) {
       widget.querySelector('[data-price-country]').value = country;
       var list = widget.querySelector('[data-price-list]');
+      widget.dispatchEvent(new CustomEvent('country-pricing-update', { detail: { country: country, plans: plans, loading: loading, error: error } }));
+      if (!list) return;
       list.replaceChildren();
       if (!country || loading || error || !plans.length) {
         list.textContent = !country ? 'Select a country to see prices.' : loading ? 'Loading prices...' : error || 'No plans are available.';

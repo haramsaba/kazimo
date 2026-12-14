@@ -20,4 +20,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .detail { overflow-wrap: anywhere; }
 .hidden { display: none !important; }
+.password-field { position: relative; display: flex; }
+.password-field input { width: 100%; box-sizing: border-box; padding-right: 52px; }
+.password-toggle { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; padding: 6px; }
 a { color: #75d7ff; }
+.admin-nav { display: block; padding: 1.1rem; text-align: center; border: 1px solid currentColor; border-radius: .6rem; font-size: 1.2rem; font-weight: 700; }

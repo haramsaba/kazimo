@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="index-tailwind.css" />
   <script src="site-language.js" defer></script>
   <script src="country-pricing.js" defer></script>
+  <script src="payment-accounts.js" defer></script>
   <style>
     /* Base page styling */
     html {
@@ -37,6 +38,14 @@
     .country-pricing select { padding: 5px 8px; border: 1px solid #555770; border-radius: 6px; background: #090915; color: white; }
     .country-pricing-list { display: grid; gap: 4px; margin-top: 8px; font-size: 13px; }
     .auth-panel { max-height: 90vh; max-height: 90dvh; overflow-y: auto; }
+    .signup-control { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #555770; border-radius: 10px; background: #090915; color: white; }
+    .signup-review img { display: block; max-width: 100%; max-height: 55vh; margin: 12px auto; object-fit: contain; }
+    .signup-review dl { overflow-wrap: anywhere; }
+    .signup-review dt { margin-top: 8px; color: #b7b7c8; }
+    .signup-review dd { margin: 0; }
+    .signup-action { width: 100%; padding: 11px; border-radius: 999px; font-weight: 700; color: white; }
+    .signup-confirm { background: #15803d; }
+    .signup-edit { background: #4b5563; }
 
     /* Flowing background light trails canvas */
     #light-trails-canvas {
@@ -1025,7 +1034,7 @@
       </button>
 
       <!-- Tabs -->
-      <div class="mb-5 flex rounded-full border border-white/10 bg-white/[0.03] p-1 text-[11px] font-semibold uppercase tracking-wide2">
+      <div id="auth-tabs" class="mb-5 flex rounded-full border border-white/10 bg-white/[0.03] p-1 text-[11px] font-semibold uppercase tracking-wide2">
         <button id="tab-signin" type="button" class="flex-1 rounded-full py-1.5 text-white bg-white/10 transition-colors">Sign In</button>
         <button id="tab-signup" type="button" class="flex-1 rounded-full py-1.5 text-white/60 hover:text-white transition-colors">Sign Up</button>
       </div>
@@ -1050,18 +1059,23 @@
       <form id="form-signup" class="hidden flex flex-col gap-3">
         <div class="country-pricing" data-country-pricing>
           <h2>Membership Prices</h2>
-          <label>Country <select data-price-country><option value="">Select country</option><option value="IN">India (INR)</option><option value="PK">Pakistan (PKR)</option></select></label>
+          <label>Country <select data-price-country required><option value="">Select country</option><option value="IN">India (INR)</option><option value="PK">Pakistan (PKR)</option></select></label>
           <div class="country-pricing-list" data-price-list aria-live="polite">Select a country to see prices.</div>
         </div>
+        <label>Plan <select id="signup-plan" class="signup-control" required><option value="">Select country first</option></select></label>
+        <div id="signup-payment-details" aria-live="polite"></div>
         <input type="text" required placeholder="Your name"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
         <input type="email" required placeholder="you@email.com"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
-        <div class="auth-password"><input name="password" type="password" required placeholder="Password" autocomplete="new-password"
+        <div class="auth-password"><input name="password" type="password" required minlength="8" placeholder="Password" autocomplete="new-password"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" /><button type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <label>Transaction ID<input name="transactionId" class="signup-control" required minlength="3" maxlength="150"></label>
+        <label>Payment screenshot<input name="screenshot" class="signup-control" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+        <p>PNG, JPEG or WebP; maximum 5 MB.</p>
         <button type="submit"
           class="rounded-full bg-gradient-to-b from-pink-400 to-pink-600 px-6 py-2.5 text-sm font-semibold uppercase tracking-wide2 text-white hover:from-pink-300 hover:to-pink-500 transition-all">
-          Create Account
+          Sign Up
         </button>
         <p class="text-center text-[11px] text-white/50">
           Already have an account?
@@ -1069,6 +1083,19 @@
         </p>
       </form>
 
+      <section id="signup-review" class="signup-review hidden">
+        <p>Please review your details carefully. If everything is correct, press Confirm.</p>
+        <dl id="signup-review-details"></dl>
+        <img id="signup-review-image" alt="Payment screenshot preview">
+        <button id="signup-confirm" class="signup-action signup-confirm" type="button">Confirm</button>
+        <button id="signup-edit" class="signup-action signup-edit" type="button">Edit Details</button>
+      </section>
+      <section id="signup-waiting" class="hidden" aria-live="polite">
+        <p>Thank you! Your request has been submitted. Please wait for Admin Review and Approval.</p>
+        <p>You will be logged in automatically once admin approves you.</p>
+        <p id="signup-waiting-error" role="status"></p>
+        <button id="signup-waiting-signin" class="hidden signup-action signup-edit" type="button">Sign In</button>
+      </section>
       <p id="auth-msg" class="mt-3 hidden text-center text-sm font-medium text-emerald-300"></p>
     </div>
   </div>
@@ -1777,13 +1804,29 @@
       var formSignin = document.getElementById('form-signin');
       var formSignup = document.getElementById('form-signup');
       var msg = document.getElementById('auth-msg');
+      var signupReview = document.getElementById('signup-review');
+      var signupWaiting = document.getElementById('signup-waiting');
+      var signupPlan = document.getElementById('signup-plan');
+      var signupPricing = formSignup.querySelector('[data-country-pricing]');
+      var signupCountry = signupPricing.querySelector('[data-price-country]');
+      var signupDetails = document.getElementById('signup-payment-details');
+      var reviewDetails = document.getElementById('signup-review-details');
+      var reviewImage = document.getElementById('signup-review-image');
+      var confirmSignup = document.getElementById('signup-confirm');
+      var editSignup = document.getElementById('signup-edit');
+      var waitingError = document.getElementById('signup-waiting-error');
+      var availablePlans = [], quote, previewUrl, signupCreated = false, submitting = false, waiting = false, pollTimer, pollInFlight = false, notificationWarning = '';
       if (!modal) return;
 
       function setTab(active) {
+        if (submitting) return;
         var isSignin = active === 'signin';
         msg.classList.add('hidden');
+        if (!signupReview.classList.contains('hidden')) { clearReview(); quote = null; }
         formSignin.classList.toggle('hidden', !isSignin);
-        formSignup.classList.toggle('hidden', isSignin);
+        formSignup.classList.toggle('hidden', isSignin || waiting);
+        signupReview.classList.add('hidden');
+        signupWaiting.classList.toggle('hidden', isSignin || !waiting);
         tabSignin.classList.toggle('bg-white/10', isSignin);
         tabSignin.classList.toggle('text-white', isSignin);
         tabSignin.classList.toggle('text-white/60', !isSignin);
@@ -1792,11 +1835,18 @@
         tabSignup.classList.toggle('text-white/60', isSignin);
       }
       function open(active) {
-        setTab(active);
+        setTab(waiting ? 'signup' : active);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        if (waiting) checkApproval();
       }
       function close() {
+        if (submitting) return;
+        if (!signupReview.classList.contains('hidden')) {
+          signupReview.classList.add('hidden');
+          clearReview();
+          quote = null;
+        }
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
@@ -1844,6 +1894,7 @@
           toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
           toggle.setAttribute('aria-pressed', String(show));
         });
+        if (f === formSignup) return;
         f.addEventListener('submit', async function (e) {
           e.preventDefault();
           var submit = f.querySelector('button[type="submit"]');
@@ -1851,14 +1902,13 @@
             email: f.querySelector('input[type="email"]').value,
             password: password.value
           };
-          if (f === formSignup) body.name = f.querySelector('input[type="text"]').value;
           submit.disabled = true;
           msg.textContent = 'Please wait...';
           msg.classList.remove('hidden');
           var controller = new AbortController();
           var timeout = setTimeout(function () { controller.abort(); }, 20000);
           try {
-            var response = await fetch('/api/membership/' + (f === formSignup ? 'signup' : 'login'), {
+            var response = await fetch('/api/membership/login', {
               method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal
             });
             var result = await response.json();
@@ -1873,6 +1923,184 @@
             submit.disabled = false;
           }
         });
+      });
+
+      function clearReview() {
+        reviewDetails.replaceChildren();
+        reviewImage.removeAttribute('src');
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+      function showMessage(value) {
+        msg.textContent = value;
+        msg.classList.remove('hidden');
+      }
+      signupPricing.addEventListener('country-pricing-update', function (event) {
+        var state = event.detail;
+        var previous = signupPlan.value;
+        availablePlans = state.plans;
+        signupPlan.replaceChildren();
+        var placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = state.loading ? 'Loading plans...' : state.error ? 'Unable to load plans' : 'Select a plan';
+        signupPlan.appendChild(placeholder);
+        availablePlans.forEach(function (plan) {
+          var rate = plan.rates && plan.rates[state.country];
+          if (rate == null || !Number.isFinite(Number(rate)) || Number(rate) <= 0) return;
+          var option = document.createElement('option');
+          option.value = plan.id;
+          option.textContent = plan.name + ' — ' + (state.country === 'PK' ? 'PKR ' : 'INR ') +
+            new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(rate);
+          signupPlan.appendChild(option);
+        });
+        signupPlan.value = previous;
+        signupDetails.replaceChildren();
+        var accounts = window.membershipPaymentAccounts && window.membershipPaymentAccounts[state.country];
+        if (accounts) accounts.forEach(function (account) {
+          var row = document.createElement('p');
+          row.textContent = account.label + ': ' + account.value + ' — ' + account.name;
+          signupDetails.appendChild(row);
+        });
+      });
+
+      formSignup.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var selected = availablePlans.find(function (plan) { return plan.id === signupPlan.value; });
+        var file = formSignup.elements.screenshot.files[0];
+        var rate = selected && selected.rates && Number(selected.rates[signupCountry.value]);
+        if (!selected || !Number.isFinite(rate) || rate <= 0) { showMessage('Select an available plan and country.'); return; }
+        if (!file || file.size > 5 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+          showMessage('Upload a PNG, JPEG or WebP screenshot no larger than 5 MB.');
+          return;
+        }
+        quote = {
+          name: formSignup.querySelector('input[type="text"]').value.trim(),
+          email: formSignup.querySelector('input[type="email"]').value.trim(),
+          password: formSignup.elements.password.value,
+          country: signupCountry.value, planId: selected.id, planName: selected.name, amount: rate,
+          transactionId: formSignup.elements.transactionId.value.trim(), screenshot: file
+        };
+        if (quote.transactionId.length < 3) { showMessage('Enter a valid transaction ID.'); return; }
+        clearReview();
+        [
+          ['Name', quote.name], ['Email', quote.email], ['Password', quote.password],
+          ['Country', quote.country === 'PK' ? 'Pakistan' : 'India'], ['Selected Plan', quote.planName],
+          ['Plan Price', (quote.country === 'PK' ? 'PKR ' : 'INR ') + new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(quote.amount)],
+          ['Transaction ID', quote.transactionId]
+        ].forEach(function (entry) {
+          var term = document.createElement('dt'), value = document.createElement('dd');
+          term.textContent = entry[0]; value.textContent = entry[1];
+          reviewDetails.append(term, value);
+        });
+        previewUrl = URL.createObjectURL(file);
+        reviewImage.src = previewUrl;
+        msg.classList.add('hidden');
+        formSignup.classList.add('hidden');
+        signupReview.classList.remove('hidden');
+      });
+      editSignup.addEventListener('click', function () {
+        if (submitting) return;
+        clearReview();
+        quote = null;
+        signupReview.classList.add('hidden');
+        formSignup.classList.remove('hidden');
+        msg.classList.add('hidden');
+      });
+
+      async function request(url, options) {
+        var controller = new AbortController();
+        var timeout = setTimeout(function () { controller.abort(); }, 20000);
+        try {
+          var response = await fetch(url, Object.assign({}, options, { signal: controller.signal, cache: 'no-store' }));
+          var result = await response.json();
+          if (!response.ok) {
+            var error = new Error(result.error || 'Request failed.');
+            error.status = response.status;
+            throw error;
+          }
+          return result;
+        } finally { clearTimeout(timeout); }
+      }
+      async function checkApproval() {
+        if (!waiting || pollInFlight || document.hidden || modal.classList.contains('hidden')) return;
+        pollInFlight = true;
+        try {
+          var result = await request('/api/membership/me');
+          if (result.user.active) { clearInterval(pollTimer); window.location.href = 'Dashboard.html'; }
+          else waitingError.textContent = notificationWarning;
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            clearInterval(pollTimer);
+            waitingError.textContent = 'Your session is unavailable. Please sign in to check your account.';
+            document.getElementById('signup-waiting-signin').classList.remove('hidden');
+          } else waitingError.textContent = 'Unable to check approval right now. Retrying automatically.';
+        } finally { pollInFlight = false; }
+      }
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) checkApproval(); });
+      document.getElementById('signup-waiting-signin').addEventListener('click', function () {
+        waiting = false;
+        clearInterval(pollTimer);
+        document.getElementById('auth-tabs').classList.remove('hidden');
+        document.getElementById('signup-waiting-signin').classList.add('hidden');
+        setTab('signin');
+      });
+      confirmSignup.addEventListener('click', async function () {
+        if (submitting || !quote) return;
+        submitting = true;
+        confirmSignup.disabled = true;
+        editSignup.disabled = true;
+        showMessage('Submitting...');
+        try {
+          if (!signupCreated) {
+            try {
+              await request('/api/membership/signup', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: quote.name, email: quote.email, password: quote.password })
+              });
+            } catch (signupError) {
+              if (signupError.name !== 'AbortError' && !(signupError instanceof TypeError)) throw signupError;
+              var session;
+              try { session = await request('/api/membership/me'); }
+              catch (sessionError) { throw signupError; }
+              if (!session.user || String(session.user.email).toLowerCase() !== quote.email.toLowerCase()) throw signupError;
+            }
+            signupCreated = true;
+            formSignup.querySelector('input[type="text"]').readOnly = true;
+            formSignup.querySelector('input[type="email"]').readOnly = true;
+            formSignup.elements.password.readOnly = true;
+          }
+          var body = new FormData();
+          body.set('country', quote.country);
+          body.set('planId', quote.planId);
+          body.set('expectedAmount', String(quote.amount));
+          body.set('transactionId', quote.transactionId);
+          body.set('screenshot', quote.screenshot);
+          var result = await request('/api/membership/payments', { method: 'POST', body: body });
+          clearReview();
+          quote = null;
+          formSignup.reset();
+          formSignup.querySelector('input[type="text"]').readOnly = false;
+          formSignup.querySelector('input[type="email"]').readOnly = false;
+          formSignup.elements.password.readOnly = false;
+          signupCreated = false;
+          signupReview.classList.add('hidden');
+          signupWaiting.classList.remove('hidden');
+          document.getElementById('auth-tabs').classList.add('hidden');
+          msg.classList.add('hidden');
+          waiting = true;
+          notificationWarning = result.notification === 'failed' ? 'Admin notification failed; please contact support.' : '';
+          waitingError.textContent = notificationWarning;
+          pollTimer = setInterval(checkApproval, 10000);
+          checkApproval();
+        } catch (error) {
+          console.error('Signup submission failed:', error);
+          showMessage((signupCreated ? 'Account created, but payment was not confirmed. You can retry. ' : '') +
+            (error.name === 'AbortError' || error instanceof TypeError ? 'Connection failed. If the account was created, sign in and submit payment from the Plans page.' : error.message || 'Unable to submit. Please try again.'));
+        } finally {
+          submitting = false;
+          confirmSignup.disabled = false;
+          editSignup.disabled = false;
+        }
       });
     })();
   </script>

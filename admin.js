@@ -198,7 +198,7 @@
       function action(label, endpoint, body, confirmMessage, paymentId) {
         var button = text('button', label);
         button.type = 'button';
-        if ((endpoint === 'delete' || endpoint === 'reset-device') && role !== 'super_admin') {
+        if (endpoint === 'delete' && role !== 'super_admin') {
           button.disabled = true;
           button.title = 'Super admin required';
         }
@@ -254,8 +254,10 @@
           actions.appendChild(alreadyActive);
         }
       }
-      if (currentSection !== 'admins') action('DELETE USER', 'delete', {}, 'Are you sure you want to delete this user?');
-      if (currentSection === 'active') action('RESET DEVICE', 'reset-device', {}, 'Kya aap is user ka device reset karna chahte hain?');
+      if (currentSection !== 'admins') {
+        action('DELETE USER', 'delete', {}, 'Are you sure you want to delete this user?');
+        action('Reset Device Lock', 'reset-device', {}, 'Kya aap is user ka device reset karna chahte hain?');
+      }
       card.append(text('span', user.name + ' — ' + user.email), status, timer, actions);
       target.appendChild(card);
       cards.push({ user: user, status: status, timer: timer, last: null });

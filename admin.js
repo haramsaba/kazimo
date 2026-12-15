@@ -290,8 +290,6 @@
     }
   }
   async function navigate() {
-    var next = location.hash.slice(1);
-    section = ['pending', 'active', 'blocked', 'expired', 'admins', 'prices', 'payments'].includes(next) ? next : '';
     sectionVersion++;
     users = [];
     clearInterval(ticker);
@@ -313,6 +311,10 @@
   async function showAdmin() {
     var result = await api('/api/membership/admin/me');
     role = result.role;
+    var initial = location.hash.slice(1);
+    section = ['pending', 'active', 'blocked', 'expired', 'admins', 'prices', 'payments'].includes(initial) ? initial : '';
+    window.history.replaceState({ adminPanel: true, section: '', base: true }, '', location.pathname + location.search);
+    window.history.pushState({ adminPanel: true, section: section }, '', section ? '#' + section : location.pathname + location.search);
     login.classList.add('hidden');
     dashboard.classList.remove('hidden');
     document.getElementById('logout').classList.remove('hidden');
@@ -329,8 +331,37 @@
     catch (error) { message.textContent = error.message; }
     await navigate();
   }
-  window.addEventListener('hashchange', function () {
-    if (role) navigate().catch(function (error) { message.textContent = error.message; });
+  function showSection(next) {
+    section = next;
+    window.history.replaceState({ adminPanel: true, section: '', base: true }, '', location.pathname + location.search);
+    window.history.pushState({ adminPanel: true, section: section }, '', '#' + section);
+    navigate().catch(function (error) { message.textContent = error.message; });
+  }
+  function goBack(event) {
+    if (!role) return;
+    event.preventDefault();
+    if (section) window.history.back();
+  }
+  document.querySelectorAll('#admin-home a').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      if (!role) return;
+      event.preventDefault();
+      var next = link.getAttribute('href').slice(1);
+      if (['pending', 'active', 'blocked', 'expired', 'admins', 'prices', 'payments'].includes(next)) showSection(next);
+    });
+  });
+  document.getElementById('header-back').addEventListener('click', goBack);
+  document.getElementById('admin-back').addEventListener('click', goBack);
+  window.addEventListener('popstate', function (event) {
+    if (!role) return;
+    var state = event.state;
+    if (!state || !state.adminPanel || state.base) {
+      section = '';
+      window.history.pushState({ adminPanel: true, section: '' }, '', location.pathname + location.search);
+    } else {
+      section = state.section || '';
+    }
+    navigate().catch(function (error) { message.textContent = error.message; });
   });
   login.addEventListener('submit', async function (event) {
     event.preventDefault();
@@ -359,7 +390,7 @@
   });
   document.getElementById('price-country').addEventListener('change', renderSettings);
   document.getElementById('logout').addEventListener('click', async function () {
-    try { await post('/api/membership/logout'); location.reload(); }
+    try { await post('/api/membership/logout'); role = null; location.replace('/'); }
     catch (error) { message.textContent = error.message; }
   });
   showAdmin().catch(function (error) {

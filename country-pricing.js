@@ -14,8 +14,8 @@
       widget.dispatchEvent(new CustomEvent('country-pricing-update', { detail: { country: country, plans: plans, loading: loading, error: error } }));
       if (!list) return;
       list.replaceChildren();
-      if (!country || loading || error || !plans.length) {
-        list.textContent = !country ? 'Select a country to see prices.' : loading ? 'Loading prices...' : error || 'No plans are available.';
+      if (!country || country === 'OTHER' || loading || error || !plans.length) {
+        list.textContent = !country ? 'Select a country to see prices.' : country === 'OTHER' ? 'Contact Admin for pricing.' : loading ? 'Loading prices...' : error || 'No plans are available.';
         return;
       }
       plans.forEach(function (plan) {
@@ -28,7 +28,7 @@
     });
   }
   async function refresh() {
-    if (!country || loading) return;
+    if (!country || country === 'OTHER' || loading) return;
     loading = true;
     if (!plans.length) render();
     var controller = new AbortController();

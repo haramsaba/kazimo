@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="index-tailwind.css" />
   <script src="site-language.js" defer></script>
-  <script src="country-pricing.js?v=20261215-3" defer></script>
+  <script src="country-pricing.js?v=20261215-4" defer></script>
   <script src="payment-accounts.js" defer></script>
   <style>
     /* Base page styling */
@@ -1011,7 +1011,7 @@
       </section>
       <section class="country-pricing" data-country-pricing aria-label="Membership prices">
         <h2>Membership Prices</h2>
-        <label>Country <select data-price-country><option value="">Select country</option><option value="IN">India (INR)</option><option value="PK">Pakistan (PKR)</option></select></label>
+        <label>Country <select data-price-country><option value="">Select country</option><option value="IN">India (INR)</option><option value="PK">Pakistan (PKR)</option><option value="OTHER">Other</option></select></label>
         <div class="country-pricing-list" data-price-list aria-live="polite">Select a country to see prices.</div>
       </section>
 
@@ -1058,9 +1058,10 @@
       <!-- Sign Up -->
       <form id="form-signup" class="hidden flex flex-col gap-3">
         <div class="country-pricing" data-country-pricing>
-          <label>Country <select data-price-country required><option value="">Select country</option><option value="IN">India (INR)</option><option value="PK">Pakistan (PKR)</option></select></label>
+          <label>Country <select data-price-country required><option value="">Select country</option><option value="IN">India (INR)</option><option value="PK">Pakistan (PKR)</option><option value="OTHER">Other</option></select></label>
         </div>
         <label>Plan <select id="signup-plan" class="signup-control" required disabled><option value="">Select your plan</option></select></label>
+        <label id="signup-method-label" class="hidden">Payment Method <select id="signup-method" class="signup-control" required disabled><option value="">Select payment method</option></select></label>
         <div id="signup-payment-details" aria-live="polite"></div>
         <input type="text" required placeholder="Your name"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
@@ -1068,9 +1069,11 @@
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" />
         <div class="auth-password"><input name="password" type="password" required minlength="8" placeholder="Password" autocomplete="new-password"
           class="rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder-white/40 focus:outline-none focus:border-pink-400/70" /><button type="button" data-password-toggle aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-        <label>Transaction ID<input name="transactionId" class="signup-control" required minlength="3" maxlength="150"></label>
-        <label>Payment screenshot<input name="screenshot" class="signup-control" type="file" accept="image/png,image/jpeg,image/webp" required></label>
-        <p>PNG, JPEG or WebP; maximum 5 MB.</p>
+        <div id="signup-payment-proof" class="hidden">
+          <label>Transaction ID<input name="transactionId" class="signup-control" required disabled minlength="3" maxlength="150"></label>
+          <label>Payment screenshot<input name="screenshot" class="signup-control" type="file" accept="image/png,image/jpeg,image/webp" required disabled></label>
+          <p>PNG, JPEG or WebP; maximum 5 MB.</p>
+        </div>
         <button type="submit"
           class="rounded-full bg-gradient-to-b from-pink-400 to-pink-600 px-6 py-2.5 text-sm font-semibold uppercase tracking-wide2 text-white hover:from-pink-300 hover:to-pink-500 transition-all">
           Sign Up
@@ -1808,6 +1811,9 @@
       var signupPricing = formSignup.querySelector('[data-country-pricing]');
       var signupCountry = signupPricing.querySelector('[data-price-country]');
       var signupDetails = document.getElementById('signup-payment-details');
+      var signupMethod = document.getElementById('signup-method');
+      var signupMethodLabel = document.getElementById('signup-method-label');
+      var signupProof = document.getElementById('signup-payment-proof');
       var reviewDetails = document.getElementById('signup-review-details');
       var reviewImage = document.getElementById('signup-review-image');
       var confirmSignup = document.getElementById('signup-confirm');
@@ -1933,6 +1939,58 @@
         msg.textContent = value;
         msg.classList.remove('hidden');
       }
+      function renderPayment() {
+        var selected = availablePlans.find(function (plan) { return plan.id === signupPlan.value; });
+        var country = signupCountry.value;
+        var rate = selected && selected.rates && Number(selected.rates[country]);
+        var ready = Boolean(selected && Number.isFinite(rate) && rate > 0 && (country === 'PK' || country === 'IN'));
+        var method = country === 'PK' ? 'NayaPay' : 'UPI';
+        var previous = signupMethod.value;
+        signupMethod.replaceChildren();
+        var placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Select payment method';
+        signupMethod.appendChild(placeholder);
+        if (ready) {
+          var option = document.createElement('option');
+          option.value = method;
+          option.textContent = method;
+          signupMethod.appendChild(option);
+        }
+        signupMethod.value = ready && previous === method ? previous : '';
+        signupMethod.disabled = !ready;
+        signupMethodLabel.classList.toggle('hidden', !ready);
+        var chosen = ready && signupMethod.value === method;
+        signupProof.classList.toggle('hidden', !chosen);
+        formSignup.elements.transactionId.disabled = !chosen;
+        formSignup.elements.screenshot.disabled = !chosen;
+        signupDetails.replaceChildren();
+        if (country === 'OTHER') {
+          signupDetails.textContent = 'Contact Admin for payment options and pricing in your country.';
+        } else if (chosen) {
+          var price = document.createElement('p');
+          price.textContent = selected.name + ' — ' + (country === 'PK' ? 'PKR ' : 'INR ') +
+            new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(rate);
+          signupDetails.appendChild(price);
+          var accounts = window.membershipPaymentAccounts && window.membershipPaymentAccounts[country];
+          if (!accounts || !accounts.length) {
+            var unavailable = document.createElement('p');
+            unavailable.textContent = 'Payment details are unavailable. Please contact Admin.';
+            signupDetails.appendChild(unavailable);
+            return;
+          }
+          accounts.forEach(function (account) {
+            var row = document.createElement('p');
+            row.textContent = account.label + ': ' + account.value + ' — ' + account.name;
+            signupDetails.appendChild(row);
+          });
+        }
+      }
+      signupPlan.addEventListener('change', function () {
+        signupMethod.value = '';
+        renderPayment();
+      });
+      signupMethod.addEventListener('change', renderPayment);
       signupPricing.addEventListener('country-pricing-update', function (event) {
         var state = event.detail;
         var previous = state.country === planCountry ? signupPlan.value : '';
@@ -1957,13 +2015,8 @@
         });
         signupPlan.disabled = !state.country || Boolean(state.error) || options === 0;
         signupPlan.value = previous;
-        signupDetails.replaceChildren();
-        var accounts = window.membershipPaymentAccounts && window.membershipPaymentAccounts[state.country];
-        if (accounts) accounts.forEach(function (account) {
-          var row = document.createElement('p');
-          row.textContent = account.label + ': ' + account.value + ' — ' + account.name;
-          signupDetails.appendChild(row);
-        });
+        if (!previous) signupMethod.value = '';
+        renderPayment();
       });
 
       formSignup.addEventListener('submit', function (event) {
@@ -1972,6 +2025,10 @@
         var file = formSignup.elements.screenshot.files[0];
         var rate = selected && selected.rates && Number(selected.rates[signupCountry.value]);
         if (!selected || !Number.isFinite(rate) || rate <= 0) { showMessage('Select an available plan and country.'); return; }
+        var expectedMethod = signupCountry.value === 'PK' ? 'NayaPay' : signupCountry.value === 'IN' ? 'UPI' : '';
+        if (!expectedMethod || signupMethod.value !== expectedMethod) {
+          showMessage('Select a payment method.'); return;
+        }
         if (!file || file.size > 5 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
           showMessage('Upload a PNG, JPEG or WebP screenshot no larger than 5 MB.');
           return;
@@ -1980,7 +2037,7 @@
           name: formSignup.querySelector('input[type="text"]').value.trim(),
           email: formSignup.querySelector('input[type="email"]').value.trim(),
           password: formSignup.elements.password.value,
-          country: signupCountry.value, planId: selected.id, planName: selected.name, amount: rate,
+          country: signupCountry.value, planId: selected.id, planName: selected.name, amount: rate, method: signupMethod.value,
           transactionId: formSignup.elements.transactionId.value.trim(), screenshot: file
         };
         if (quote.transactionId.length < 3) { showMessage('Enter a valid transaction ID.'); return; }
@@ -1989,6 +2046,7 @@
           ['Name', quote.name], ['Email', quote.email], ['Password', quote.password],
           ['Country', quote.country === 'PK' ? 'Pakistan' : 'India'], ['Selected Plan', quote.planName],
           ['Plan Price', (quote.country === 'PK' ? 'PKR ' : 'INR ') + new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(quote.amount)],
+          ['Payment Method', quote.method],
           ['Transaction ID', quote.transactionId]
         ].forEach(function (entry) {
           var term = document.createElement('dt'), value = document.createElement('dd');
@@ -2082,6 +2140,8 @@
           clearReview();
           quote = null;
           formSignup.reset();
+          signupMethod.value = '';
+          renderPayment();
           formSignup.querySelector('input[type="text"]').readOnly = false;
           formSignup.querySelector('input[type="email"]').readOnly = false;
           formSignup.elements.password.readOnly = false;

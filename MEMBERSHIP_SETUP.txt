@@ -48,8 +48,15 @@ Opening the HTML files directly will not enable login or payments.
    the existing prices and exchange rates. Both migrations preserve existing
    users and payments; do not rerun the destructive
    membership-schema.sql on a populated installation.
+   Before deploying the device-lock login changes, back up the database and
+   run membership-device-lock.sql in the Supabase SQL Editor. It creates the
+   device-lock table and service-only transactional functions without deleting
+   existing users, payments, or device bindings. Existing users must first sign
+   in with their previously bound device cookie to register their browser ID.
+   Deploying the code before this migration will make member login and admin
+   block/reset requests fail.
    Open /admin on your website to review pending payments. Only super admins
-   can change country-specific prices or reset devices. Prices are independent
+   can change country-specific prices. Prices are independent
    after migration; changing India prices no longer changes Pakistan prices.
    The homepage, signup modal and plan page refresh prices while open. If a
    price changes after a customer has paid, they should contact support.
@@ -69,7 +76,12 @@ Opening the HTML files directly will not enable login or payments.
    the customer's submitted plan.
    Admin section navigation stays within the panel; Back returns to the
    dashboard. Use LOG OUT to leave the authenticated panel.
-   Only super admins can reset devices or delete users. Deleting a user also
+   Admins can reset device locks in the user lists. Reset deletes the device
+   lock and warnings, but does not unblock a blocked user; use Unblock too.
+   Unblock alone retains warnings and the original device lock. Existing
+   pending/expired-user plan selection is unchanged. Normal logout ends the
+   session without removing the device lock. There is no Logout All feature.
+   Only super admins can delete users. Deleting a user also
    deletes their payment records, receipt files and Supabase Auth account.
    If deletion fails, check whether the user remains blocked before retrying.
 
@@ -80,8 +92,12 @@ Opening the HTML files directly will not enable login or payments.
 
 6. BEFORE GOING LIVE
    Test signup, device reset, payment upload, approval, expiry, and receipt
-   viewing with test accounts in your own project. Browser device locks can be
-   copied or cleared and are not hardware security. With email confirmation
+   viewing with test accounts in your own project. The browser ID is stored in
+   localStorage; clearing it requires an admin reset, even on the same device.
+   This ID can be copied or spoofed, so it is not a hardware-unique device
+   lock. IP is informational and may be the proxy address; IP changes do not
+   affect the lock. Only attempts with a correct password can add warnings, but
+   someone who knows the password can still trigger a block. With email confirmation
    disabled, ownership of an email address is not verified.
    Website routes protect the full history, but that protection can be bypassed
    if the existing live-round database tables allow direct public reads. Their

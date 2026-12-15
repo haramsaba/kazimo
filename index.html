@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="index-tailwind.css" />
   <script src="site-language.js" defer></script>
   <script src="country-pricing.js?v=20261215-4" defer></script>
-  <script src="payment-accounts.js" defer></script>
   <style>
     /* Base page styling */
     html {
@@ -39,6 +38,11 @@
     .country-pricing-list { display: grid; gap: 4px; margin-top: 8px; font-size: 13px; }
     .auth-panel { max-height: 90vh; max-height: 90dvh; overflow-y: auto; }
     .signup-control { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #555770; border-radius: 10px; background: #090915; color: white; }
+    .signup-payment-box { padding: 14px; border: 1px solid #d4aa45; border-radius: 10px; background: #090915; overflow-wrap: anywhere; }
+    .signup-payment-box h3 { margin: 0 0 8px; color: #f3cf72; font-weight: 700; }
+    .signup-payment-account { margin: 10px 0; padding-top: 10px; border-top: 1px solid rgba(212,170,69,.4); }
+    .signup-payment-copy { margin-top: 6px; padding: 5px 12px; border: 1px solid #d4aa45; border-radius: 6px; color: #f3cf72; }
+    .signup-payment-note { margin-top: 10px; font-size: 13px; }
     .signup-review img { display: block; max-width: 100%; max-height: 55vh; margin: 12px auto; object-fit: contain; }
     .signup-review dl { overflow-wrap: anywhere; }
     .signup-review dt { margin-top: 8px; color: #b7b7c8; }
@@ -1819,6 +1823,13 @@
       var confirmSignup = document.getElementById('signup-confirm');
       var editSignup = document.getElementById('signup-edit');
       var waitingError = document.getElementById('signup-waiting-error');
+      var signupAccounts = {
+        IN: [{ label: 'UPI ID', value: 'shahatamuhammad70@okicici', name: 'AttaMuhammadShah' }],
+        PK: [
+          { label: 'NayaPay', value: '03146566988', name: 'Shoukat' },
+          { label: 'NayaPay', value: '03015055451', name: 'Masood Ahmed' }
+        ]
+      };
       var availablePlans = [], planCountry = '', quote, previewUrl, signupCreated = false, submitting = false, waiting = false, pollTimer, pollInFlight = false, notificationWarning = '';
       if (!modal) return;
 
@@ -1968,22 +1979,46 @@
         if (country === 'OTHER') {
           signupDetails.textContent = 'Contact Admin for payment options and pricing in your country.';
         } else if (chosen) {
+          var box = document.createElement('div');
+          box.className = 'signup-payment-box';
+          var title = document.createElement('h3');
+          title.textContent = method + ' Payment';
+          box.appendChild(title);
           var price = document.createElement('p');
           price.textContent = selected.name + ' — ' + (country === 'PK' ? 'PKR ' : 'INR ') +
             new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(rate);
-          signupDetails.appendChild(price);
-          var accounts = window.membershipPaymentAccounts && window.membershipPaymentAccounts[country];
-          if (!accounts || !accounts.length) {
-            var unavailable = document.createElement('p');
-            unavailable.textContent = 'Payment details are unavailable. Please contact Admin.';
-            signupDetails.appendChild(unavailable);
-            return;
-          }
-          accounts.forEach(function (account) {
-            var row = document.createElement('p');
-            row.textContent = account.label + ': ' + account.value + ' — ' + account.name;
-            signupDetails.appendChild(row);
+          box.appendChild(price);
+          var copyStatus = document.createElement('p');
+          copyStatus.setAttribute('role', 'status');
+          signupAccounts[country].forEach(function (account) {
+            var row = document.createElement('div');
+            row.className = 'signup-payment-account';
+            var details = document.createElement('p');
+            details.textContent = account.label + ': ' + account.value;
+            var name = document.createElement('p');
+            name.textContent = 'Name: ' + account.name;
+            var copy = document.createElement('button');
+            copy.type = 'button';
+            copy.className = 'signup-payment-copy';
+            copy.textContent = 'COPY';
+            copy.setAttribute('aria-label', 'Copy ' + account.label + ' for ' + account.name);
+            copy.addEventListener('click', async function () {
+              try {
+                if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+                await navigator.clipboard.writeText(account.value);
+                copyStatus.textContent = 'Copied.';
+              } catch (error) {
+                copyStatus.textContent = 'Copy failed. Please copy the payment details manually.';
+              }
+            });
+            row.append(details, name, copy);
+            box.appendChild(row);
           });
+          var note = document.createElement('p');
+          note.className = 'signup-payment-note';
+          note.textContent = 'Is number par payment bhejen, phir Transaction ID aur Screenshot yahan upload karen';
+          box.append(note, copyStatus);
+          signupDetails.appendChild(box);
         }
       }
       signupPlan.addEventListener('change', function () {

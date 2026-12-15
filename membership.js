@@ -43,6 +43,14 @@ module.exports = function registerMembership(app) {
         headers: { apikey: key, ...options.headers }
       });
       text = await response.text();
+    } catch (cause) {
+      const error = fail(503, cause.name === 'AbortError'
+        ? 'Membership service timed out. Please try again.'
+        : 'Membership service is unavailable. Please try again later.');
+      error.expose = true;
+      error.providerDetail = cause.cause && cause.cause.code ? String(cause.cause.code) : cause.name;
+      error.providerPath = new URL(url).pathname;
+      throw error;
     } finally {
       clearTimeout(timeout);
     }
@@ -57,8 +65,20 @@ module.exports = function registerMembership(app) {
         error.expose = true;
         throw error;
       }
-      const error = fail(response.status >= 500 ? 502 : response.status, 'Membership service request failed');
+      const path = new URL(url).pathname;
+      let message = 'Membership service is unavailable. Please try again later.';
+      if (path === '/auth/v1/token' && data && data.error === 'invalid_grant') {
+        message = 'Incorrect email or password.';
+      } else if (path === '/rest/v1/rpc/membership_check_device' &&
+          data && ['PGRST202', '42883'].includes(data.code)) {
+        message = 'Device lock service is not configured. Please contact the admin.';
+      } else if (response.status < 500) {
+        message = 'Membership request could not be completed. Please contact support.';
+      }
+      const error = fail(response.status >= 500 ? 502 : response.status, message);
+      error.expose = true;
       error.providerStatus = response.status;
+      error.providerPath = path;
       if (data && typeof data === 'object') {
         error.providerDetail = [data.code, data.message || data.error, data.hint].filter(Boolean).join(' | ').slice(0, 300);
       }
@@ -137,7 +157,8 @@ module.exports = function registerMembership(app) {
     return async function (req, res) {
       try { await handler(req, res); }
       catch (error) {
-        console.error('Membership request failed:', error.message, error.providerDetail || '');
+        console.error('Membership request failed:', error.message, error.providerPath || '',
+          error.providerStatus || '', error.providerDetail || '');
         if (req.membershipPage && (error.status === 401 || error.status === 403)) {
           return res.redirect(error.message === 'Ye ID ek aur mobile par chal rahi hai'
             ? '/index.html?access_error=device#login' : '/index.html#login');
@@ -207,7 +228,7 @@ module.exports = function registerMembership(app) {
     if (profile.blocked && !profile.adminRole) throw fail(403, 'Your account is blocked. Contact support.');
     const device = req.cookies.membership_device;
     const hash = device && crypto.createHash('sha256').update(device).digest('hex');
-    if ((!hash || !profile.device_hash || hash !== profile.device_hash) && !profile.adminRole) {
+    if (isActive(profile) && (!hash || !profile.device_hash || hash !== profile.device_hash) && !profile.adminRole) {
       clearSession(res);
       throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
     }
@@ -278,13 +299,17 @@ module.exports = function registerMembership(app) {
     if (!session || !session.user || !session.access_token || !session.refresh_token) {
       throw fail(400, 'Email confirmation is enabled. Confirm your email, then sign in.');
     }
-    const profile = await ensureProfile(session.user);
+    let profile = await ensureProfile(session.user);
     profile.adminRole = knownRole === undefined ? await adminRole(profile.id) : knownRole;
     if (profile.blocked && !profile.adminRole) throw fail(403, checkFingerprint
       ? 'Aapki ID Block ho gayi hai. Admin se rabta karein.' : 'Your account is blocked. Contact support.');
+    profile = await expireIfNeeded(profile);
+    if (checkFingerprint && isActive(profile) && !profile.adminRole && !req.body.deviceFingerprint) {
+      return null;
+    }
     const device = req.cookies.membership_device || crypto.randomBytes(32).toString('hex');
     const deviceHash = crypto.createHash('sha256').update(device).digest('hex');
-    if (checkFingerprint && !profile.adminRole) {
+    if (checkFingerprint && isActive(profile) && !profile.adminRole) {
       const fingerprint = String(req.body.deviceFingerprint || '');
       if (!/^[0-9a-f]{64}$/.test(fingerprint)) throw fail(400, 'Device identification is unavailable. Please enable browser storage and try again.');
       const result = await service('/rest/v1/rpc/membership_check_device', {
@@ -298,16 +323,16 @@ module.exports = function registerMembership(app) {
       };
       if (errors[result]) throw fail(403, errors[result]);
       if (result !== 'allowed') throw fail(502, 'Invalid device lock response.');
-    } else {
+    } else if (profile.adminRole) {
       const bound = await service('/rest/v1/rpc/membership_bind_device', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ p_user_id: profile.id, p_device_hash: deviceHash })
       });
       if (bound !== true && !profile.adminRole) throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
     }
-    res.cookie('membership_device', device, { ...cookieOptions, maxAge: 365 * 24 * 60 * 60 * 1000 });
+    if (isActive(profile)) res.cookie('membership_device', device, { ...cookieOptions, maxAge: 365 * 24 * 60 * 60 * 1000 });
     setSession(res, session);
-    return publicProfile(await expireIfNeeded(profile));
+    return publicProfile(profile);
   }
 
   app.post('/api/membership/signup', ensureConfigured, requireSameOrigin, limitLogin, wrap(async (req, res) => {
@@ -329,6 +354,7 @@ module.exports = function registerMembership(app) {
     if (!email || !password) throw fail(400, 'Email and password are required.');
     const session = await auth('token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
     const user = await establishSession(req, res, session, undefined, true);
+    if (!user) return res.json({ deviceRequired: true });
     res.json({ user, message: user.expired ? 'Plan khatam ho gaya' : '' });
   }));
 

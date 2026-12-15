@@ -2001,12 +2001,20 @@
           var controller = new AbortController();
           var timeout = setTimeout(function () { controller.abort(); }, 20000);
           try {
-            body.deviceFingerprint = await loginDeviceFingerprint();
             var response = await fetch('/api/membership/login', {
               method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal
             });
             var result = await response.json();
             if (!response.ok) throw new Error(result.error || 'Unable to sign in.');
+            if (result.deviceRequired) {
+              body.deviceFingerprint = await loginDeviceFingerprint();
+              response = await fetch('/api/membership/login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal
+              });
+              result = await response.json();
+              if (!response.ok) throw new Error(result.error || 'Unable to sign in.');
+            }
+            if (!result.user) throw new Error('Invalid sign-in response. Please try again.');
             f.reset();
             window.location.href = result.user.active ? 'Dashboard.html' : 'plans.html';
           } catch (error) {

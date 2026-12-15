@@ -274,20 +274,37 @@ module.exports = function registerMembership(app) {
     };
   }
 
-  async function establishSession(req, res, session, knownRole) {
+  async function establishSession(req, res, session, knownRole, checkFingerprint = false) {
     if (!session || !session.user || !session.access_token || !session.refresh_token) {
       throw fail(400, 'Email confirmation is enabled. Confirm your email, then sign in.');
     }
     const profile = await ensureProfile(session.user);
     profile.adminRole = knownRole === undefined ? await adminRole(profile.id) : knownRole;
-    if (profile.blocked && !profile.adminRole) throw fail(403, 'Your account is blocked. Contact support.');
+    if (profile.blocked && !profile.adminRole) throw fail(403, checkFingerprint
+      ? 'Aapki ID Block ho gayi hai. Admin se rabta karein.' : 'Your account is blocked. Contact support.');
     const device = req.cookies.membership_device || crypto.randomBytes(32).toString('hex');
     const deviceHash = crypto.createHash('sha256').update(device).digest('hex');
-    const bound = await service('/rest/v1/rpc/membership_bind_device', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_user_id: profile.id, p_device_hash: deviceHash })
-    });
-    if (bound !== true && !profile.adminRole) throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
+    if (checkFingerprint && !profile.adminRole) {
+      const fingerprint = String(req.body.deviceFingerprint || '');
+      if (!/^[0-9a-f]{64}$/.test(fingerprint)) throw fail(400, 'Device identification is unavailable. Please enable browser storage and try again.');
+      const result = await service('/rest/v1/rpc/membership_check_device', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_user_id: profile.id, p_fingerprint: fingerprint, p_cookie_hash: deviceHash, p_ip_address: String(req.ip || '').slice(0, 128) || null })
+      });
+      const errors = {
+        warning1: 'Warning 1: Ye ID dusre mobile me locked hai. Sirf apne pehle wale mobile se login karein.',
+        warning2: 'Warning 2 - LAST WARNING: Dobara koshish ki to aapki ID permanently block ho jayegi.',
+        blocked: 'Aapki ID Block ho gayi hai. Admin se rabta karein.'
+      };
+      if (errors[result]) throw fail(403, errors[result]);
+      if (result !== 'allowed') throw fail(502, 'Invalid device lock response.');
+    } else {
+      const bound = await service('/rest/v1/rpc/membership_bind_device', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_user_id: profile.id, p_device_hash: deviceHash })
+      });
+      if (bound !== true && !profile.adminRole) throw fail(403, 'Ye ID ek aur mobile par chal rahi hai');
+    }
     res.cookie('membership_device', device, { ...cookieOptions, maxAge: 365 * 24 * 60 * 60 * 1000 });
     setSession(res, session);
     return publicProfile(await expireIfNeeded(profile));
@@ -311,7 +328,7 @@ module.exports = function registerMembership(app) {
     const password = String(req.body.password || '');
     if (!email || !password) throw fail(400, 'Email and password are required.');
     const session = await auth('token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
-    const user = await establishSession(req, res, session);
+    const user = await establishSession(req, res, session, undefined, true);
     res.json({ user, message: user.expired ? 'Plan khatam ho gaya' : '' });
   }));
 
@@ -546,9 +563,11 @@ module.exports = function registerMembership(app) {
       const days = await selectedPlanDays(req.body.planId);
       expiresAt = new Date(Date.now() + days * 86400000).toISOString();
     }
-    await db('users', new URLSearchParams({ id: 'eq.' + req.params.id }), {
-      method: 'PATCH', body: JSON.stringify({ blocked: req.body.blocked, access_enabled: !req.body.blocked, expires_at: expiresAt })
+    const updated = await service('/rest/v1/rpc/membership_set_block', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_user_id: req.params.id, p_blocked: req.body.blocked, p_expires_at: expiresAt })
     });
+    if (updated !== true) throw fail(404, 'User not found.');
     res.json({ ok: true });
   }));
   app.post('/api/membership/admin/users/:id/delete', requireSameOrigin, admin(true), wrap(async (req, res) => {
@@ -588,12 +607,12 @@ module.exports = function registerMembership(app) {
     }
     res.json({ ok: true });
   }));
-  app.post('/api/membership/admin/users/:id/reset-device', requireSameOrigin, admin(true), wrap(async (req, res) => {
+  app.post('/api/membership/admin/users/:id/reset-device', requireSameOrigin, admin(false), wrap(async (req, res) => {
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) throw fail(400, 'Invalid user.');
-    const result = await db('users', new URLSearchParams({ id: 'eq.' + req.params.id }), {
-      method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ device_hash: null })
+    const result = await service('/rest/v1/rpc/membership_reset_device', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p_user_id: req.params.id })
     });
-    if (!result || !result.length) throw fail(404, 'User not found.');
+    if (result !== true) throw fail(404, 'User not found.');
     res.json({ ok: true });
   }));
   app.post('/api/membership/admin/country-rates', requireSameOrigin, admin(true), wrap(async (req, res) => {

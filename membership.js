@@ -59,13 +59,21 @@ module.exports = function registerMembership(app) {
       try { data = JSON.parse(text); } catch { data = text; }
     }
     if (!response.ok) {
+      const path = new URL(url).pathname;
+      const providerDetail = data && typeof data === 'object'
+        ? [data.code, data.message || data.error, data.hint].filter(Boolean).join(' | ').slice(0, 300) : '';
+      const providerLogDetail = data && typeof data === 'object'
+        ? JSON.stringify({ code: data.code, message: data.message || data.error, details: data.details, hint: data.hint })
+          .split(secretKey).join('[redacted]').split(publicKey).join('[redacted]') : '';
       if (response.status === 401 && data && typeof data === 'object' &&
           /invalid api key/i.test(String(data.message || data.error || ''))) {
         const error = fail(503, 'Supabase rejected ' + keyName + '. Check the server configuration.');
         error.expose = true;
+        error.providerPath = path;
+        error.providerStatus = response.status;
+        error.providerLogDetail = providerLogDetail;
         throw error;
       }
-      const path = new URL(url).pathname;
       let message = 'Membership service is unavailable. Please try again later.';
       if (path === '/auth/v1/token' && data && data.error === 'invalid_grant') {
         message = 'Incorrect email or password.';
@@ -79,9 +87,8 @@ module.exports = function registerMembership(app) {
       error.expose = true;
       error.providerStatus = response.status;
       error.providerPath = path;
-      if (data && typeof data === 'object') {
-        error.providerDetail = [data.code, data.message || data.error, data.hint].filter(Boolean).join(' | ').slice(0, 300);
-      }
+      error.providerDetail = providerDetail;
+      error.providerLogDetail = providerLogDetail;
       throw error;
     }
     return data;
@@ -158,7 +165,7 @@ module.exports = function registerMembership(app) {
       try { await handler(req, res); }
       catch (error) {
         console.error('Membership request failed:', error.message, error.providerPath || '',
-          error.providerStatus || '', error.providerDetail || '');
+          error.providerStatus || '', error.providerLogDetail || error.providerDetail || '');
         if (req.membershipPage && (error.status === 401 || error.status === 403)) {
           return res.redirect(error.message === 'Ye ID ek aur mobile par chal rahi hai'
             ? '/index.html?access_error=device#login' : '/index.html#login');

@@ -57,6 +57,9 @@ Opening the HTML files directly will not enable login or payments.
    confirmation screen. The account and payment are submitted only after
    confirmation. If the account is created but payment submission fails,
    retry from the confirmation screen or sign in and use the Plans page.
+   Signup offers NayaPay for Pakistan and UPI for India, using the account
+   details in payment-accounts.js. Other countries must contact the admin;
+   the payment API currently accepts only India and Pakistan.
    The waiting screen checks approval every 10 seconds while visible; it can
    redirect only while the user's session is still valid.
    The admin home separates pending, active, blocked and expired users, with
@@ -64,6 +67,8 @@ Opening the HTML files directly will not enable login or payments.
    unblocking someone without a valid plan requires choosing a plan duration
    when there is no submitted payment. For a pending payment, approval uses
    the customer's submitted plan.
+   Admin section navigation stays within the panel; Back returns to the
+   dashboard. Use LOG OUT to leave the authenticated panel.
    Only super admins can reset devices or delete users. Deleting a user also
    deletes their payment records, receipt files and Supabase Auth account.
    If deletion fails, check whether the user remains blocked before retrying.

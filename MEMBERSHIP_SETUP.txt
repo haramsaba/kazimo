@@ -54,7 +54,15 @@ Opening the HTML files directly will not enable login or payments.
    existing users, payments, or device bindings. Existing users must first sign
    in with their previously bound device cookie to register their browser ID.
    Deploying the code before this migration will make member login and admin
-   block/reset requests fail.
+   block/reset requests fail. A missing device-lock function is reported to
+   users as a configuration problem; check server logs for Supabase details.
+   Approval and login both use public.users: access_enabled must be true,
+   blocked must be false, and expires_at must be in the future. Payment
+   approval also records its separate review status in public.payments.
+   Pending users can sign in to submit payments without binding a device.
+   After approval they must sign in again to register their browser ID;
+   the waiting screen offers Sign In when their previous session cannot
+   access the newly approved account.
    Open /admin on your website to review pending payments. Only super admins
    can change country-specific prices. Prices are independent
    after migration; changing India prices no longer changes Pakistan prices.
@@ -68,7 +76,7 @@ Opening the HTML files directly will not enable login or payments.
    details in payment-accounts.js. Other countries must contact the admin;
    the payment API currently accepts only India and Pakistan.
    The waiting screen checks approval every 10 seconds while visible; it can
-   redirect only while the user's session is still valid.
+   redirect only while the user's session and device binding are still valid.
    The admin home separates pending, active, blocked and expired users, with
    separate links for pending payments and admins. Approving a new user or
    unblocking someone without a valid plan requires choosing a plan duration

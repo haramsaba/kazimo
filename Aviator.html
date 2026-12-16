@@ -133,17 +133,13 @@
     .hourly-date-controls input { color-scheme: dark; }
     .hourly-status { margin: 10px 0; color: #bbb; font-size: 12px; }
     .hourly-row { padding: 10px 0; border-top: 1px solid rgba(255,255,255,.1); }
-    .hourly-row h3 { margin: 0 0 7px; color: #fff; font-size: 12px; }
-    .hourly-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .hourly-box { min-width: 0; padding: 8px 4px; border-radius: 8px; text-align: center; }
-    .hourly-box span { display: block; font-size: 10px; }
-    .hourly-box strong { display: block; margin-top: 3px; font-size: 18px; }
-    .hourly-box strong small { font-size: 10px; font-weight: 600; }
-    .hourly-blue { background: #164b87; }
-    .hourly-purple { background: #58278a; }
-    .hourly-pink { background: #a71966; }
+    .hourly-row h3 { margin: 0 0 7px; color: #ef4444; font-size: 18px; font-weight: 800; }
+    .hourly-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 165px)); gap: 10px; }
+    #hourly-results .hourly-count { gap: 4px; }
+    #hourly-results .hourly-count small { font-size: 10px; font-weight: 600; -webkit-text-fill-color: var(--pill-text); }
 
     @media (max-width: 768px) {
+      .hourly-boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       html {
         height: auto;
       }
@@ -354,7 +350,7 @@
       gap: 10px;
       justify-content: start;
     }
-    body[data-game] #rounds-grid .round-card {
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-card {
       --pill-glow: 0, 191, 255;
       --pill-accent: #00bfff;
       --pill-text: #e0f7ff;
@@ -379,15 +375,15 @@
       filter: drop-shadow(0 0 5px rgba(var(--pill-glow), 0.6)) drop-shadow(0 0 10px rgba(var(--pill-glow), 0.24));
       transition: filter 160ms ease;
     }
-    body[data-game] #rounds-grid .round-card::before,
-    body[data-game] #rounds-grid .round-card::after {
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-card::before,
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-card::after {
       position: absolute;
       inset: 3px;
       content: "";
       pointer-events: none;
       clip-path: polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%);
     }
-    body[data-game] #rounds-grid .round-card::before {
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-card::before {
       z-index: 0;
       border: 1px solid rgba(255, 255, 255, 0.42);
       background:
@@ -396,16 +392,16 @@
         linear-gradient(180deg, #10151e, #05070b 58%, #10131a);
       box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
     }
-    body[data-game] #rounds-grid .round-card::after {
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-card::after {
       z-index: 1;
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 18%, transparent 42%);
     }
-    body[data-game] #rounds-grid .round-pill-part,
-    body[data-game] #rounds-grid .round-pill-icon {
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-pill-part,
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-pill-icon {
       position: relative;
       z-index: 2;
     }
-    body[data-game] #rounds-grid .round-pill-multiplier {
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-pill-multiplier {
       width: 100%;
       min-height: 0;
       padding: 5px 16px 0;
@@ -420,7 +416,7 @@
       line-height: 1;
       white-space: nowrap;
     }
-    body[data-game] #rounds-grid .round-pill-global-time {
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-pill-global-time {
       max-width: 100%;
       padding: 2px 0 5px;
       color: rgba(255, 255, 255, 0.72) !important;
@@ -429,7 +425,7 @@
       line-height: 1;
       white-space: nowrap;
     }
-    body[data-game] #rounds-grid .round-pill-icon {
+    body[data-game] :is(#rounds-grid, #hourly-results) .round-pill-icon {
       position: absolute;
       top: 8px;
       left: 14px;
@@ -438,7 +434,7 @@
       line-height: 1;
       text-shadow: 0 0 6px rgba(var(--pill-glow), 0.9);
     }
-    body[data-game] #rounds-grid .pill-hex-purple { --pill-glow: 168, 85, 247; --pill-accent: #a855f7; --pill-text: #f3e8ff; }
+    body[data-game] :is(#rounds-grid, #hourly-results) .pill-hex-purple { --pill-glow: 168, 85, 247; --pill-accent: #a855f7; --pill-text: #f3e8ff; }
     body[data-game] #rounds-grid .pill-hex-gold { --pill-glow: 255, 170, 0; --pill-accent: #ffaa00; --pill-text: #fff3c4; }
     body[data-game] #rounds-grid .round-card:hover {
       filter: drop-shadow(0 0 8px rgba(var(--pill-glow), 0.88)) drop-shadow(0 0 14px rgba(var(--pill-glow), 0.42));
@@ -449,7 +445,7 @@
       box-shadow: none;
       filter: drop-shadow(0 0 9px rgba(var(--pill-glow), 0.95)) drop-shadow(0 0 16px rgba(var(--pill-glow), 0.5));
     }
-    body[data-game="aviator"] #rounds-grid .pill-hex-high {
+    body[data-game="aviator"] :is(#rounds-grid, #hourly-results) .pill-hex-high {
       --pill-glow: 255, 46, 154;
       --pill-accent: #ff2e9a;
       --pill-text: #ffe0ef;
@@ -459,7 +455,7 @@
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
       }
-      body[data-game] #rounds-grid .round-card {
+      body[data-game] :is(#rounds-grid, #hourly-results) .round-card {
         flex: 0 1 auto;
         width: 100%;
         min-width: 0;
@@ -468,14 +464,17 @@
         min-height: 62px;
         max-height: 62px;
       }
-      body[data-game] #rounds-grid .round-pill-multiplier {
+      body[data-game] :is(#rounds-grid, #hourly-results) .round-pill-multiplier {
         padding: 0 4px;
         font-size: 16px;
+      }
+      body[data-game] #hourly-results .round-pill-global-time {
+        font-size: 8px;
       }
       body[data-game] #rounds-grid .round-pill-multiplier-long {
         font-size: 12px;
       }
-      body[data-game] #rounds-grid .round-pill-icon {
+      body[data-game] :is(#rounds-grid, #hourly-results) .round-pill-icon {
         top: 6px;
         left: 8px;
         font-size: 8px;
@@ -1697,6 +1696,7 @@
       actionButtons.forEach(function (button) {
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', function () {
+          if (hourlyPanel && !hourlyPanel.classList.contains('hidden')) closeHourlyDetails();
           if (button !== gapViewBtn && gapMode) closeGapView();
           actionButtons.forEach(function (candidate) {
             var active = candidate === button;
@@ -2172,6 +2172,7 @@
 
       var hourlyButton = document.getElementById('hourly-details-btn');
       var hourlyPanel = document.getElementById('hourly-details');
+      var roundsPanel = document.getElementById('rounds-panel');
       var hourlyDateInput = document.getElementById('hourly-date');
       var hourlyDateApply = document.getElementById('hourly-date-apply');
       var hourlyClose = document.getElementById('hourly-close');
@@ -2196,13 +2197,20 @@
         hourlyResults.innerHTML = groups.map(function (counts, hour) {
           return '<section class="hourly-row"><h3>' + pad(hour) + ':00 - ' + pad(hour) + ':59</h3>'
             + '<div class="hourly-boxes">'
-            + '<div class="hourly-box hourly-blue"><span>1.00x - 1.99x</span><strong>' + counts[0] + ' <small>rounds</small></strong></div>'
-            + '<div class="hourly-box hourly-purple"><span>2.00x - 9.99x</span><strong>' + counts[1] + ' <small>rounds</small></strong></div>'
-            + '<div class="hourly-box hourly-pink"><span>10.00x and above</span><strong>' + counts[2] + ' <small>rounds</small></strong></div>'
+            + hourlyPillMarkup('pill-hex-blue', '1.00x–1.99x', counts[0])
+            + hourlyPillMarkup('pill-hex-purple', '2.00x–9.99x', counts[1])
+            + hourlyPillMarkup('pill-hex-high', '10.00x+', counts[2])
             + '</div></section>';
         }).join('');
         hourlyStatus.textContent = (prefix || '') + date + ' · Pakistan time · ' + list.length + ' rounds'
           + (ignored ? ' · ' + ignored + ' below 1.00x not included' : '');
+      }
+
+      function hourlyPillMarkup(color, range, count) {
+        return '<div class="round-card ' + color + ' text-center flex flex-col items-center justify-center">'
+          + '<span class="round-pill-icon" aria-hidden="true">✦</span>'
+          + '<strong class="round-pill-part round-pill-multiplier hourly-count">' + count + ' <small>rounds</small></strong>'
+          + '<span class="round-pill-part round-pill-global-time">' + range + '</span></div>';
       }
 
       function loadHourlyRounds(date) {
@@ -2258,6 +2266,7 @@
       function closeHourlyDetails() {
         hourlyRequestId++;
         hourlyPanel.classList.add('hidden');
+        roundsPanel.classList.remove('hidden');
         hourlyButton.setAttribute('aria-expanded', 'false');
       }
 
@@ -2269,6 +2278,7 @@
         var today = dateTimeInPakistan(new Date()).date;
         hourlyDateInput.max = today;
         hourlyDateInput.value = hourlySelectedDate || today;
+        roundsPanel.classList.add('hidden');
         hourlyPanel.classList.remove('hidden');
         hourlyButton.setAttribute('aria-expanded', 'true');
         loadHourlyRounds(hourlyDateInput.value);

@@ -2182,6 +2182,7 @@
       var hourlyResults = document.getElementById('hourly-results');
       var hourlySelectedDate = '';
       var hourlyRequestId = 0;
+      var hourlyPendingDate = '';
       var hourlyRounds = null;
       var hourlyNotice = '';
 
@@ -2220,9 +2221,14 @@
         hourlyDateInput.max = today;
         if (!validDate(date) || date > today) {
           hourlyRequestId++;
+          hourlyPendingDate = '';
+          hourlySelectedDate = '';
+          hourlyRounds = null;
+          hourlyResults.innerHTML = '';
           hourlyStatus.textContent = 'Choose a valid date up to today.';
           return;
         }
+        if (hourlyPendingDate === date && hourlySelectedDate === date) return;
         var cachedRounds = hourlySelectedDate === date && hourlyRounds !== null
           ? hourlyRounds.slice()
           : readGapRounds(date);
@@ -2234,6 +2240,7 @@
         }
         hourlySelectedDate = date;
         var requestId = ++hourlyRequestId;
+        hourlyPendingDate = date;
         hourlyRounds = cachedRounds;
         if (hourlyRounds !== null) {
           hourlyNotice = 'Showing available data; refreshing. ';
@@ -2276,11 +2283,15 @@
               renderHourlyRounds(hourlyRounds, date, hourlyNotice);
             }
             else hourlyStatus.textContent = 'Hourly history could not be loaded. Please try again.';
+          })
+          .then(function () {
+            if (requestId === hourlyRequestId) hourlyPendingDate = '';
           });
       }
 
       function closeHourlyDetails() {
         hourlyRequestId++;
+        hourlyPendingDate = '';
         hourlyPanel.classList.add('hidden');
         roundsPanel.classList.remove('hidden');
         hourlyButton.setAttribute('aria-expanded', 'false');
@@ -2300,6 +2311,7 @@
         loadHourlyRounds(hourlyDateInput.value);
         hourlyPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+      hourlyDateInput.addEventListener('change', function () { loadHourlyRounds(hourlyDateInput.value); });
       hourlyDateApply.addEventListener('click', function () { loadHourlyRounds(hourlyDateInput.value); });
       hourlyClose.addEventListener('click', closeHourlyDetails);
 

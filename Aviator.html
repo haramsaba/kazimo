@@ -106,6 +106,43 @@
     .game-action-list > .relative > button {
       justify-content: center;
     }
+    .hourly-details {
+      margin-bottom: 12px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 16px;
+      background: #090915;
+    }
+    .hourly-details-header, .hourly-date-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hourly-details-header { justify-content: space-between; }
+    .hourly-details h2 { margin: 0; font-size: 15px; font-weight: 800; }
+    .hourly-date-controls { margin-top: 12px; }
+    .hourly-date-controls input, .hourly-date-controls button, .hourly-close {
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 8px;
+      background: #181827;
+      color: #fff;
+      font-size: 12px;
+    }
+    .hourly-date-controls input { color-scheme: dark; }
+    .hourly-status { margin: 10px 0; color: #bbb; font-size: 12px; }
+    .hourly-row { padding: 10px 0; border-top: 1px solid rgba(255,255,255,.1); }
+    .hourly-row h3 { margin: 0 0 7px; color: #fff; font-size: 12px; }
+    .hourly-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .hourly-box { min-width: 0; padding: 8px 4px; border-radius: 8px; text-align: center; }
+    .hourly-box span { display: block; font-size: 10px; }
+    .hourly-box strong { display: block; margin-top: 3px; font-size: 18px; }
+    .hourly-box strong small { font-size: 10px; font-weight: 600; }
+    .hourly-blue { background: #164b87; }
+    .hourly-purple { background: #58278a; }
+    .hourly-pink { background: #a71966; }
+
     @media (max-width: 768px) {
       html {
         height: auto;
@@ -1116,7 +1153,7 @@
         width: 100%;
         max-width: none;
         gap: 6px;
-        padding: 0 0 32px;
+        padding: 0 0 64px;
       }
 
       #game-actions > button:not(#gap-view-btn):not(#calculation-btn),
@@ -1160,11 +1197,18 @@
       #game-actions #gap-view-btn {
         position: absolute;
         left: 0;
-        bottom: 0;
+        bottom: 32px;
         width: auto !important;
       }
 
       #game-actions #calculation-btn {
+        position: absolute;
+        left: 62px;
+        bottom: 32px;
+        width: auto !important;
+      }
+
+      #game-actions #hourly-details-btn {
         position: absolute;
         left: 62px;
         bottom: 0;
@@ -1301,6 +1345,10 @@
             <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg>
             <span class="game-action-label">Calculation</span>
           </button>
+          <button id="hourly-details-btn" type="button" class="game-action-button" aria-expanded="false" aria-controls="hourly-details">
+            <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span class="game-action-label">Hourly Details</span>
+          </button>
           <button id="time-btn" type="button" class="game-action-button">
             <span class="game-action-emoji" aria-hidden="true">🔍</span>
             <span class="game-action-label">Time</span>
@@ -1416,6 +1464,19 @@
 
     <section id="rounds-scroll-area" class="rounds-scroll-area w-full px-4 sm:px-6 pb-3">
       <div class="mx-auto w-full max-w-3xl">
+        <section id="hourly-details" class="hourly-details hidden" aria-labelledby="hourly-title">
+          <div class="hourly-details-header">
+            <h2 id="hourly-title">Hourly Details</h2>
+            <button id="hourly-close" type="button" class="hourly-close" aria-label="Close hourly details">Close</button>
+          </div>
+          <div class="hourly-date-controls">
+            <label for="hourly-date">Date</label>
+            <input id="hourly-date" type="date" />
+            <button id="hourly-date-apply" type="button">Show date</button>
+          </div>
+          <p id="hourly-status" class="hourly-status" aria-live="polite"></p>
+          <div id="hourly-results"></div>
+        </section>
         <!-- Rounds pills -->
         <div id="rounds-panel" class="rounds-panel w-full rounded-2xl border border-white/12 bg-[#090915]/70 p-3 sm:p-4 backdrop-blur-xl">
           <div class="mb-3 flex items-center justify-between gap-2">
@@ -1482,6 +1543,9 @@
         };
       }
       function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function pkClockToUtc(date, time) {
+        return new Date(date + 'T' + time + '+05:00');
+      }
       function validDate(date) {
         var parsed = new Date(date + 'T00:00:00Z');
         return isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
@@ -2106,6 +2170,113 @@
         }
       }
 
+      var hourlyButton = document.getElementById('hourly-details-btn');
+      var hourlyPanel = document.getElementById('hourly-details');
+      var hourlyDateInput = document.getElementById('hourly-date');
+      var hourlyDateApply = document.getElementById('hourly-date-apply');
+      var hourlyClose = document.getElementById('hourly-close');
+      var hourlyStatus = document.getElementById('hourly-status');
+      var hourlyResults = document.getElementById('hourly-results');
+      var hourlySelectedDate = '';
+      var hourlyRequestId = 0;
+      var hourlyRounds = null;
+      var hourlyNotice = '';
+
+      function renderHourlyRounds(list, date, prefix) {
+        var groups = Array.from({ length: 24 }, function () { return [0, 0, 0]; });
+        var ignored = 0;
+        list.forEach(function (round) {
+          var hour = Number(round.timePK.split(':')[0]);
+          if (round.date !== date || round.instant === null || !isFinite(hour) || hour < 0 || hour > 23) return;
+          if (round.multiplier >= 10) groups[hour][2]++;
+          else if (round.multiplier >= 2) groups[hour][1]++;
+          else if (round.multiplier >= 1) groups[hour][0]++;
+          else ignored++;
+        });
+        hourlyResults.innerHTML = groups.map(function (counts, hour) {
+          return '<section class="hourly-row"><h3>' + pad(hour) + ':00 - ' + pad(hour) + ':59</h3>'
+            + '<div class="hourly-boxes">'
+            + '<div class="hourly-box hourly-blue"><span>1.00x - 1.99x</span><strong>' + counts[0] + ' <small>rounds</small></strong></div>'
+            + '<div class="hourly-box hourly-purple"><span>2.00x - 9.99x</span><strong>' + counts[1] + ' <small>rounds</small></strong></div>'
+            + '<div class="hourly-box hourly-pink"><span>10.00x and above</span><strong>' + counts[2] + ' <small>rounds</small></strong></div>'
+            + '</div></section>';
+        }).join('');
+        hourlyStatus.textContent = (prefix || '') + date + ' · Pakistan time · ' + list.length + ' rounds'
+          + (ignored ? ' · ' + ignored + ' below 1.00x not included' : '');
+      }
+
+      function loadHourlyRounds(date) {
+        var today = dateTimeInPakistan(new Date()).date;
+        hourlyDateInput.max = today;
+        if (!validDate(date) || date > today) {
+          hourlyRequestId++;
+          hourlyStatus.textContent = 'Choose a valid date up to today.';
+          return;
+        }
+        hourlySelectedDate = date;
+        var requestId = ++hourlyRequestId;
+        hourlyRounds = null;
+        hourlyNotice = '';
+        hourlyResults.innerHTML = '';
+        hourlyStatus.textContent = 'Loading hourly data for ' + date + '...';
+        var query = new URLSearchParams({ game: 'aviator', date: date });
+        if (date === today) query.set('until', new Date().toISOString());
+        fetch(HISTORY_API_URL + '?' + query.toString(), { cache: 'no-store' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Request failed with status ' + response.status);
+            return response.json();
+          })
+          .then(function (payload) {
+            if (!payload || !Array.isArray(payload.items)) throw new Error('Expected an items array from /api/history');
+            var now = Date.now();
+            var list = payload.items.map(function (item, index) {
+              return normalizeApiRound(item, index, date);
+            }).filter(function (round) {
+              return round.date === date && round.instant !== null && (date !== today || round.instant <= now);
+            });
+            if (date === dateTimeInPakistan(new Date()).date) {
+              list = list.concat(currentDateRounds.filter(function (round) { return round.date === date && round.instant <= now; }));
+            }
+            list = mergeRoundLists([], list);
+            if (requestId !== hourlyRequestId) return;
+            hourlyRounds = list;
+            renderHourlyRounds(hourlyRounds, date, list.length ? '' : 'No rounds found. ');
+          })
+          .catch(function (error) {
+            console.error('Unable to load Aviator hourly data for ' + date, error);
+            if (requestId !== hourlyRequestId) return;
+            var cached = readGapRounds(date);
+            if (cached) {
+              hourlyRounds = cached;
+              hourlyNotice = 'Could not refresh; showing saved data. ';
+              renderHourlyRounds(hourlyRounds, date, hourlyNotice);
+            }
+            else hourlyStatus.textContent = 'Hourly history could not be loaded. Please try again.';
+          });
+      }
+
+      function closeHourlyDetails() {
+        hourlyRequestId++;
+        hourlyPanel.classList.add('hidden');
+        hourlyButton.setAttribute('aria-expanded', 'false');
+      }
+
+      hourlyButton.addEventListener('click', function () {
+        if (!hourlyPanel.classList.contains('hidden')) {
+          closeHourlyDetails();
+          return;
+        }
+        var today = dateTimeInPakistan(new Date()).date;
+        hourlyDateInput.max = today;
+        hourlyDateInput.value = hourlySelectedDate || today;
+        hourlyPanel.classList.remove('hidden');
+        hourlyButton.setAttribute('aria-expanded', 'true');
+        loadHourlyRounds(hourlyDateInput.value);
+        hourlyPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      hourlyDateApply.addEventListener('click', function () { loadHourlyRounds(hourlyDateInput.value); });
+      hourlyClose.addEventListener('click', closeHourlyDetails);
+
       function loadGapRounds(date) {
         var today = dateTimeInPakistan(new Date()).date;
         if (!validDate(date) || date > today) {
@@ -2289,6 +2460,10 @@
         if (gapMode && gapSelectedDate === today) {
           renderGapRounds(currentDateRounds, today);
         }
+        if (hourlyRounds && !hourlyPanel.classList.contains('hidden') && hourlySelectedDate === today) {
+          hourlyRounds = mergeRoundLists(hourlyRounds, [incoming]);
+          renderHourlyRounds(hourlyRounds, today, hourlyNotice);
+        }
         dataLoaded = true;
         loadError = false;
         hasSuccessfulLoad = true;
@@ -2386,6 +2561,11 @@
               saveGapRounds(queryDate, nextRounds);
               if (gapMode && gapSelectedDate === queryDate) {
                 renderGapRounds(nextRounds, queryDate);
+              }
+              if (hourlyRounds && !hourlyPanel.classList.contains('hidden') && hourlySelectedDate === queryDate) {
+                hourlyRounds = mergeRoundLists(hourlyRounds, nextRounds);
+                hourlyNotice = '';
+                renderHourlyRounds(hourlyRounds, queryDate);
               }
             }
             if (!requestDate && dateFilterMode === 'date') {

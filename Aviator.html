@@ -106,6 +106,7 @@
     .game-action-list > .relative > button {
       justify-content: center;
     }
+    .hourly-action-group { display: contents; }
     .hourly-details {
       margin-bottom: 12px;
       padding: 16px;
@@ -1152,7 +1153,7 @@
         width: 100%;
         max-width: none;
         gap: 6px;
-        padding: 0 0 64px;
+        padding: 0 0 32px;
       }
 
       #game-actions > button:not(#gap-view-btn):not(#calculation-btn),
@@ -1196,21 +1197,20 @@
       #game-actions #gap-view-btn {
         position: absolute;
         left: 0;
-        bottom: 32px;
+        bottom: 0;
         width: auto !important;
       }
 
-      #game-actions #calculation-btn {
-        position: absolute;
-        left: 62px;
-        bottom: 32px;
-        width: auto !important;
-      }
-
-      #game-actions #hourly-details-btn {
+      #game-actions .hourly-action-group {
         position: absolute;
         left: 62px;
         bottom: 0;
+        display: flex;
+        gap: 4px;
+      }
+
+      #game-actions #calculation-btn,
+      #game-actions #hourly-details-btn {
         width: auto !important;
       }
 
@@ -1340,14 +1340,16 @@
             <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M3 12h3m12 0h3"/></svg>
             <span class="game-action-label">GAP</span>
           </button>
-          <button id="calculation-btn" type="button" class="game-action-button">
-            <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg>
-            <span class="game-action-label">Calculation</span>
-          </button>
-          <button id="hourly-details-btn" type="button" class="game-action-button" aria-expanded="false" aria-controls="hourly-details">
-            <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <span class="game-action-label">Hourly Details</span>
-          </button>
+          <div class="hourly-action-group">
+            <button id="calculation-btn" type="button" class="game-action-button">
+              <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg>
+              <span class="game-action-label">Calculation</span>
+            </button>
+            <button id="hourly-details-btn" type="button" class="game-action-button" aria-expanded="false" aria-controls="hourly-details">
+              <svg class="game-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span class="game-action-label">Hourly Details</span>
+            </button>
+          </div>
           <button id="time-btn" type="button" class="game-action-button">
             <span class="game-action-emoji" aria-hidden="true">🔍</span>
             <span class="game-action-label">Time</span>
@@ -2221,12 +2223,26 @@
           hourlyStatus.textContent = 'Choose a valid date up to today.';
           return;
         }
+        var cachedRounds = hourlySelectedDate === date && hourlyRounds !== null
+          ? hourlyRounds.slice()
+          : readGapRounds(date);
+        if (date === today && hasSuccessfulLoad) {
+          var liveRounds = currentDateRounds.filter(function (round) { return round.date === date; });
+          if (liveRounds.length || roundsDate === date) {
+            cachedRounds = mergeRoundLists(cachedRounds || [], liveRounds);
+          }
+        }
         hourlySelectedDate = date;
         var requestId = ++hourlyRequestId;
-        hourlyRounds = null;
-        hourlyNotice = '';
-        hourlyResults.innerHTML = '';
-        hourlyStatus.textContent = 'Loading hourly data for ' + date + '...';
+        hourlyRounds = cachedRounds;
+        if (hourlyRounds !== null) {
+          hourlyNotice = 'Showing available data; refreshing. ';
+          renderHourlyRounds(hourlyRounds, date, hourlyNotice);
+        } else {
+          hourlyNotice = '';
+          hourlyResults.innerHTML = '';
+          hourlyStatus.textContent = 'No saved data yet; fetching history for ' + date + '.';
+        }
         var query = new URLSearchParams({ game: 'aviator', date: date });
         if (date === today) query.set('until', new Date().toISOString());
         fetch(HISTORY_API_URL + '?' + query.toString(), { cache: 'no-store' })
@@ -2248,14 +2264,14 @@
             list = mergeRoundLists([], list);
             if (requestId !== hourlyRequestId) return;
             hourlyRounds = list;
+            hourlyNotice = '';
+            saveGapRounds(date, hourlyRounds);
             renderHourlyRounds(hourlyRounds, date, list.length ? '' : 'No rounds found. ');
           })
           .catch(function (error) {
             console.error('Unable to load Aviator hourly data for ' + date, error);
             if (requestId !== hourlyRequestId) return;
-            var cached = readGapRounds(date);
-            if (cached) {
-              hourlyRounds = cached;
+            if (hourlyRounds !== null) {
               hourlyNotice = 'Could not refresh; showing saved data. ';
               renderHourlyRounds(hourlyRounds, date, hourlyNotice);
             }
@@ -2470,8 +2486,11 @@
         if (gapMode && gapSelectedDate === today) {
           renderGapRounds(currentDateRounds, today);
         }
-        if (hourlyRounds && !hourlyPanel.classList.contains('hidden') && hourlySelectedDate === today) {
-          hourlyRounds = mergeRoundLists(hourlyRounds, [incoming]);
+        if (!hourlyPanel.classList.contains('hidden') && hourlySelectedDate === today) {
+          if (hourlyRounds === null) hourlyNotice = 'Showing live data; history may be incomplete. ';
+          hourlyRounds = mergeRoundLists(hourlyRounds || [], currentDateRounds.filter(function (round) {
+            return round.date === today;
+          }));
           renderHourlyRounds(hourlyRounds, today, hourlyNotice);
         }
         dataLoaded = true;
@@ -2572,8 +2591,8 @@
               if (gapMode && gapSelectedDate === queryDate) {
                 renderGapRounds(nextRounds, queryDate);
               }
-              if (hourlyRounds && !hourlyPanel.classList.contains('hidden') && hourlySelectedDate === queryDate) {
-                hourlyRounds = mergeRoundLists(hourlyRounds, nextRounds);
+              if (!hourlyPanel.classList.contains('hidden') && hourlySelectedDate === queryDate) {
+                hourlyRounds = mergeRoundLists(hourlyRounds || [], nextRounds);
                 hourlyNotice = '';
                 renderHourlyRounds(hourlyRounds, queryDate);
               }

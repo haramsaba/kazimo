@@ -18,7 +18,7 @@ app.use(['/api/history', '/api/aviator', '/api/luckyjet'], membership.active);
 app.use((req, res, next) => {
   const protectedPages = ['/dashboard.html', '/aviator.html', '/luckyjet.html', '/calculation.html'];
   const publicFiles = ['/index.html', '/dashboard.html', '/aviator.html', '/luckyjet.html', '/calculation.html',
-    '/plans.html', '/admin.html', '/site-language.js', '/calculation-translation.js', '/plans.js', '/admin.js', '/country-pricing.js',
+    '/plans.html', '/admin.html', '/site-language.js', '/calculation-translation.js', '/plans.js', '/admin.js', '/country-pricing.js', '/payment-accounts.js',
     '/index-tailwind.css', '/game-tailwind.css', '/white-theme.css', '/membership.css', '/aviator.png', '/luckyjet.png', '/kazimo-logo.jpg',
     '/naaz-blue-smoke.jpg', '/naaz-mr-pink.jpeg', '/hero-design.jpg', '/hero-design.png', '/lucky-footer.jpeg',
     '/kazimo-naaz-background.jpeg'];
@@ -56,7 +56,10 @@ app.get('/api/preview/:game', async (req, res) => {
     const match = count && /\/(\d+)$/.exec(count);
     if (!Array.isArray(rows) || !countResponse.ok || !match) throw new Error('Invalid preview response');
     const items = rows.slice(0, 10).map(row => ({
-      ...(game === 'aviator' ? { round_id: row.round_id, round_no: row.round_id } : { round_no: row.id }),
+      ...(game === 'aviator' ? {
+        round_id: row.round_id, round_no: row.round_id,
+        start_time: row.start_time, end_time: row.end_time, start_is_estimated: row.start_is_estimated
+      } : { round_no: row.id }),
       round: row.multiplier, multiplier: row.multiplier, time: row.time,
       created_at: row.created_at || row.time, date: row.date, month: row.month
     }));
@@ -68,7 +71,7 @@ app.get('/api/preview/:game', async (req, res) => {
 });
 app.use(express.static(__dirname));
 
-const AVIATOR_API_URL = 'https://cheats-fax-episodes-facilitate.trycloudflare.com/api/rounds/latest?limit=25&game=aviator';
+const AVIATOR_API_URL = 'https://zenosbot30.duckdns.org/api/history?limit=50&offset=0';
 const LUCKYJET_API_URL = 'https://cheats-fax-episodes-facilitate.trycloudflare.com/api/rounds/latest?limit=25&game=luckyjet';
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = String(process.env.SUPABASE_KEY || '');
@@ -82,7 +85,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const USERS_FILE = path.join(__dirname, 'access-users.json');
 
 function getAviatorRoundId(item) {
-  return item && (item.round_no || item.round_id || item.id || item.hash || item.uuid || item.period);
+  return item && item.round_id;
 }
 
 function getItemMultiplier(item) {
@@ -155,6 +158,9 @@ function createRoundRecord(game, item) {
     const roundId = String(getAviatorRoundId(item) || '').trim();
     if (!roundId) return null;
     record.round_id = roundId;
+    record.start_time = item.start_time ?? null;
+    record.end_time = item.end_time ?? null;
+    record.start_is_estimated = item.start_is_estimated ?? false;
   }
   return record;
 }
@@ -177,10 +183,15 @@ async function supabaseRequest(table, query, options) {
 async function insertNewRounds(game, list) {
   const table = ROUND_TABLES[game];
   const records = [];
+  const seenRoundIds = new Set();
   for (const item of list) {
     try {
       const record = createRoundRecord(game, item);
-      if (record) records.push(record);
+      if (record && game === 'aviator' && seenRoundIds.has(record.round_id)) continue;
+      if (record) {
+        records.push(record);
+        if (game === 'aviator') seenRoundIds.add(record.round_id);
+      }
       else console.warn(`[${game.toUpperCase()}] Skipping round with invalid multiplier${game === 'aviator' ? ' or missing round id' : ''}`);
     } catch (error) {
       console.warn(`[${game.toUpperCase()}] Skipping invalid round: ${error.message}`);
@@ -194,7 +205,7 @@ async function insertNewRounds(game, list) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Prefer: 'resolution=ignore-duplicates,return=representation'
+      Prefer: `resolution=${game === 'aviator' ? 'merge' : 'ignore'}-duplicates,return=representation`
     },
     body: JSON.stringify(records)
   });
@@ -221,7 +232,11 @@ async function getStoredRounds(game, date, since, until) {
     if (page.length < pageSize) break;
   }
   return rows.map(row => ({
-    ...(game === 'aviator' ? { round_id: row.round_id, round_no: row.round_id } : { round_no: row.id }),
+    ...(game === 'aviator' ? {
+      round_id: row.round_id, round_no: row.round_id,
+      start_time: row.start_time ?? null, end_time: row.end_time ?? null,
+      start_is_estimated: row.start_is_estimated ?? false
+    } : { round_no: row.id }),
     round: row.multiplier,
     multiplier: row.multiplier,
     time: row.time,
@@ -499,14 +514,18 @@ async function fetchGameRounds(game, url) {
   if (!response.ok) {
     throw new Error(`Rounds API request failed (${response.status})`);
   }
-  const list = getList(await response.json());
+  const data = await response.json();
+  if (game === 'aviator' && (!data || !Array.isArray(data.items))) {
+    throw new Error('Aviator API response is missing items');
+  }
+  const list = game === 'aviator' ? data.items : getList(data);
   const top = list[0];
   if (top) {
     const roundId = game === 'aviator' ? ` top_round_no=${getAviatorRoundId(top)}` : '';
     console.log(`[${game.toUpperCase()}] count=${list.length}${roundId} top_round=${getItemMultiplier(top)}`);
   }
   const inserted = await insertNewRounds(game, list);
-  if (inserted) console.log(`[${game.toUpperCase()}] inserted ${inserted} new round(s) into Supabase`);
+  if (inserted) console.log(`[${game.toUpperCase()}] saved ${inserted} round(s) into Supabase`);
   return list;
 }
 

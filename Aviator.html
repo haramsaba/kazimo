@@ -426,6 +426,15 @@
       line-height: 1;
       white-space: nowrap;
     }
+    body[data-game] #rounds-grid .round-pill-interval {
+      display: block;
+      padding: 1px 0 0;
+      color: #b0b0b0;
+      font-size: 9px;
+      font-weight: 400;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
     body[data-game] :is(#rounds-grid, #hourly-results) .round-pill-icon {
       position: absolute;
       top: 8px;
@@ -470,6 +479,9 @@
         font-size: 16px;
       }
       body[data-game] #hourly-results .round-pill-global-time {
+        font-size: 8px;
+      }
+      body[data-game] #rounds-grid .round-pill-interval {
         font-size: 8px;
       }
       body[data-game] #rounds-grid .round-pill-multiplier-long {
@@ -1630,6 +1642,9 @@
           timeText: time.display,
           timeIN: '',
           mult: formattedMultiplier,
+          startTime: item.start_time || null,
+          endTime: item.end_time || null,
+          startIsEstimated: item.start_is_estimated === true,
           pk: time.timePK,
           in: '',
           instant: time.instant
@@ -1742,13 +1757,11 @@
         var style = pillStyle(round.mult, index);
         var key = roundKey(round);
         var isSelected = key === selectedRoundKey;
-        var roundTimestamp = round.instant !== null && Number.isFinite(round.instant)
-          ? round.instant
-          : pkClockToUtc(round.date, round.timePK).getTime();
         return '<button type="button" data-round-key="' + escapeHtml(key) + '" aria-pressed="' + isSelected + '" class="round-card ' + style.pill + (isSelected ? ' is-selected' : '') + ' text-center flex flex-col items-center justify-center">'
           + '<span class="round-pill-icon" aria-hidden="true">✦</span>'
           + '<span class="round-pill-part round-pill-multiplier' + (round.mult.length > 6 ? ' round-pill-multiplier-long' : '') + '">' + escapeHtml(round.mult) + '</span>'
-          + '<span class="round-pill-part round-pill-global-time" data-round-time="' + roundTimestamp + '"></span>'
+          + '<span class="round-pill-part round-pill-interval" data-start-time="' + escapeHtml(round.startTime || '') + '" data-end-time="' + escapeHtml(round.endTime || '') + '" data-start-estimated="' + round.startIsEstimated + '">'
+          + '<span class="round-start-time">Start: -</span><br><span class="round-end-time">End: -</span></span>'
           + '</button>';
       }
 
@@ -2164,7 +2177,8 @@
           window.localStorage.setItem(gapCacheKey(date), JSON.stringify({
             date: date,
             items: list.map(function (round) {
-              return { round_no: round.n, round: round.multiplier, time: round.instant };
+              return { round_no: round.n, round: round.multiplier, time: round.instant,
+                start_time: round.startTime, end_time: round.endTime, start_is_estimated: round.startIsEstimated };
             })
           }));
         } catch (error) {
@@ -2456,7 +2470,8 @@
           window.localStorage.setItem(ROUNDS_CACHE_KEY, JSON.stringify({
             date: date,
             items: list.map(function (round) {
-              return { round_no: round.n, round: round.multiplier, time: round.instant };
+              return { round_no: round.n, round: round.multiplier, time: round.instant,
+                start_time: round.startTime, end_time: round.endTime, start_is_estimated: round.startIsEstimated };
             })
           }));
         } catch (error) {
@@ -2467,7 +2482,7 @@
       function mergeRoundLists(existingRounds, incomingRounds) {
         var merged = new Map();
         existingRounds.concat(incomingRounds).forEach(function (round) {
-          var key = round.date + '|' + (round.n || [round.timePK, round.mult].join('|'));
+          var key = round.n;
           merged.set(key, round);
         });
         return Array.from(merged.values()).sort(function (first, second) {
@@ -2482,7 +2497,8 @@
         var incoming = normalizeApiRound({
           round_no: detail.roundId,
           round: detail.crashPoint,
-          time: detail.time == null ? Date.now() : detail.time
+          time: detail.time == null ? Date.now() : detail.time,
+          start_time: detail.startTime, end_time: detail.endTime, start_is_estimated: detail.startIsEstimated
         }, 0, today);
         if (incoming.date !== today || incoming.instant === null) return;
 
@@ -2490,7 +2506,8 @@
           return round.date === incoming.date && round.n === incoming.n;
         });
         if (previous && previous.multiplier === incoming.multiplier &&
-            previous.instant === incoming.instant) return;
+            previous.instant === incoming.instant && previous.startTime === incoming.startTime &&
+            previous.endTime === incoming.endTime && previous.startIsEstimated === incoming.startIsEstimated) return;
 
         currentDateRounds = mergeRoundLists(currentDateRounds, [incoming]);
         saveRoundsCache(today, currentDateRounds);
@@ -2618,7 +2635,9 @@
               for (var i = 0; i < nextRounds.length; i++) {
                 if (nextRounds[i].n !== rounds[i].n || nextRounds[i].mult !== rounds[i].mult ||
                     nextRounds[i].date !== rounds[i].date || nextRounds[i].timePK !== rounds[i].timePK ||
-                    nextRounds[i].instant !== rounds[i].instant) {
+                    nextRounds[i].instant !== rounds[i].instant ||
+                    nextRounds[i].startTime !== rounds[i].startTime || nextRounds[i].endTime !== rounds[i].endTime ||
+                    nextRounds[i].startIsEstimated !== rounds[i].startIsEstimated) {
                   changed = true;
                   break;
                 }
@@ -2806,8 +2825,8 @@
       var options = document.getElementById('round-country-options');
       if (!button || !label || !menu || !search || !options) return;
 
-      var selectedCode = localStorage.getItem('roundTimeCountry') || 'PK';
-      if (!countries.some(function (country) { return country.code === selectedCode; })) selectedCode = 'PK';
+      var selectedCode = localStorage.getItem('roundTimeCountry') || '';
+      if (!countries.some(function (country) { return country.code === selectedCode; })) selectedCode = '';
 
       var timeZoneLabels = {
         PK: 'PKT',
@@ -2828,7 +2847,7 @@
       };
 
       function getSelectedCountry() {
-        return countries.find(function (country) { return country.code === selectedCode; }) || countries[0];
+        return countries.find(function (country) { return country.code === selectedCode; });
       }
 
       function closeMenu() {
@@ -2837,7 +2856,8 @@
       }
 
       function updateRoundTimes() {
-        var timeZone = getSelectedCountry().timeZone;
+        var selectedCountry = getSelectedCountry();
+        var timeZone = selectedCountry ? selectedCountry.timeZone : Intl.DateTimeFormat().resolvedOptions().timeZone;
         var timeFormatter = new Intl.DateTimeFormat('en-GB', {
           timeZone: timeZone,
           hour: '2-digit',
@@ -2853,6 +2873,21 @@
           var zonePart = zoneFormatter.formatToParts(date).find(function (part) { return part.type === 'timeZoneName'; });
           var zoneLabel = timeZoneLabels[selectedCode] || (zonePart ? zonePart.value : '');
           element.textContent = timeFormatter.format(date) + (zoneLabel ? ' ' + zoneLabel : '');
+        });
+        var intervalFormatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+        });
+        document.querySelectorAll('.round-pill-interval').forEach(function (element) {
+          function formatTime(value) {
+            if (!value) return '-';
+            var date = new Date(value);
+            return Number.isFinite(date.getTime()) ? intervalFormatter.format(date) : '-';
+          }
+          var start = formatTime(element.getAttribute('data-start-time'));
+          var end = formatTime(element.getAttribute('data-end-time'));
+          element.querySelector('.round-start-time').textContent = 'Start: ' +
+            (start !== '-' && element.getAttribute('data-start-estimated') === 'true' ? '~' : '') + start;
+          element.querySelector('.round-end-time').textContent = 'End: ' + end;
         });
       }
 
@@ -2882,7 +2917,7 @@
         });
       }
 
-      label.textContent = getSelectedCountry().name;
+      label.textContent = getSelectedCountry() ? getSelectedCountry().name : 'Country';
       renderOptions('');
       updateRoundTimes();
 
@@ -3021,7 +3056,10 @@
           roundId: String(rawRoundId),
           crashPoint: crashPoint,
           crashLabel: crashPoint.toFixed(precision),
-          time: item.time ?? item.created_at ?? item.createdAt ?? item.timestamp ?? item.date ?? Date.now()
+          time: item.time ?? item.created_at ?? item.createdAt ?? item.timestamp ?? item.date ?? Date.now(),
+          startTime: item.start_time ?? null,
+          endTime: item.end_time ?? null,
+          startIsEstimated: item.start_is_estimated === true
         };
       }
 
@@ -3296,7 +3334,10 @@
             game: GAME_KEY,
             roundId: round.roundId,
             crashPoint: round.crashPoint,
-            time: round.time
+            time: round.time,
+            startTime: round.startTime,
+            endTime: round.endTime,
+            startIsEstimated: round.startIsEstimated
           }
         }));
         if (!animateFlight) return;

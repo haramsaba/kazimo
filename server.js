@@ -19,7 +19,7 @@ app.use((req, res, next) => {
   const protectedPages = ['/dashboard.html', '/aviator.html', '/luckyjet.html', '/calculation.html'];
   const publicFiles = ['/index.html', '/dashboard.html', '/aviator.html', '/luckyjet.html', '/calculation.html',
     '/plans.html', '/admin.html', '/site-language.js', '/calculation-translation.js', '/plans.js', '/admin.js', '/country-pricing.js', '/payment-accounts.js',
-    '/index-tailwind.css', '/game-tailwind.css', '/white-theme.css', '/membership.css', '/aviator.png', '/luckyjet.png', '/kazimo-logo.jpg',
+    '/index-tailwind.css', '/game-tailwind.css', '/white-theme.css', '/membership.css', '/common-minutes.css', '/common-minutes.js', '/aviator.png', '/luckyjet.png', '/kazimo-logo.jpg',
     '/naaz-blue-smoke.jpg', '/naaz-mr-pink.jpeg', '/hero-design.jpg', '/hero-design.png', '/lucky-footer.jpeg',
     '/kazimo-naaz-background.jpeg'];
   let filename;

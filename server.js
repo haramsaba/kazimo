@@ -72,7 +72,7 @@ app.get('/api/preview/:game', async (req, res) => {
 app.use(express.static(__dirname));
 
 const AVIATOR_API_URL = 'https://zenosbot30.duckdns.org/api/history?limit=50&offset=0';
-const LUCKYJET_API_URL = 'https://cheats-fax-episodes-facilitate.trycloudflare.com/api/rounds/latest?limit=25&game=luckyjet';
+const LUCKYJET_API_URL = 'https://zenosbot30.duckdns.org/api/luckyjet/history?limit=50&offset=0';
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_KEY = String(process.env.SUPABASE_KEY || '');
 if (!SUPABASE_URL || !SUPABASE_KEY) {
@@ -500,25 +500,16 @@ app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'admin.html'));
 });
 // --- LIVE ROUNDS & SUPABASE ROUTES ---
-function getList(data) {
-  if (Array.isArray(data)) return data;
-  if (data && Array.isArray(data.items)) return data.items;
-  if (data && Array.isArray(data.history)) return data.history;
-  if (data && Array.isArray(data.data)) return data.data;
-  if (data && Array.isArray(data.rounds)) return data.rounds;
-  return [];
-}
-
 async function fetchGameRounds(game, url) {
   const response = await fetch(url, { cache: 'no-store' });
   if (!response.ok) {
     throw new Error(`Rounds API request failed (${response.status})`);
   }
   const data = await response.json();
-  if (game === 'aviator' && (!data || !Array.isArray(data.items))) {
-    throw new Error('Aviator API response is missing items');
+  if (!data || !Array.isArray(data.items)) {
+    throw new Error(`${game} API response is missing items`);
   }
-  const list = game === 'aviator' ? data.items : getList(data);
+  const list = data.items;
   const top = list[0];
   if (top) {
     const roundId = game === 'aviator' ? ` top_round_no=${getAviatorRoundId(top)}` : '';
@@ -535,7 +526,7 @@ async function autoSave() {
   autoSaveRunning = true;
   try {
     await Promise.all(['aviator', 'luckyjet'].map(async game => {
-      const url = game === 'aviator' ? AVIATOR_API_URL : LUCKYJET_API_URL;
+      const url = game === 'aviator' ? AVIATOR_API_URL : `${LUCKYJET_API_URL}&_refresh=${Date.now()}`;
       try {
         await fetchGameRounds(game, url);
       } catch (error) {

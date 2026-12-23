@@ -1,0 +1,56 @@
+@media (max-width: 768px) {
+  #game-actions > #common-minutes-button {
+    position: absolute;
+    left: 62px;
+    bottom: 0;
+  }
+}
+@media (min-width: 360px) and (max-width: 389px) {
+  #game-actions .hourly-action-group .game-action-button {
+    padding-right: 4px !important;
+    padding-left: 4px !important;
+  }
+}
+@media (max-width: 359px) {
+  #game-actions .hourly-action-group { left: 50px; }
+}
+.common-minutes-panel {
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1px solid #a93c76;
+  border-radius: 16px;
+  background: #100b18;
+  color: #eee;
+}
+.common-minutes-panel[hidden] { display: none; }
+.cm-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cm-header h2 { font-size: 18px; font-weight: 800; }
+.common-minutes-panel p { margin: 8px 0; font-size: 13px; color: #ccc; }
+.cm-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 14px 0; }
+.cm-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.cm-controls input, .cm-controls select, .cm-controls button, .cm-close {
+  padding: 8px;
+  border: 1px solid #777;
+  border-radius: 7px;
+  background: #211629;
+  color: #fff;
+  color-scheme: dark;
+}
+.cm-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.cm-minute-result { min-width: 0; padding: 12px; border: 1px solid #453547; border-radius: 10px; }
+.cm-minute-result h3 { font-weight: 800; }
+.cm-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 12px 0; }
+.cm-summary div { padding: 7px; background: #261b2b; border-radius: 6px; }
+.cm-summary dt { font-size: 11px; color: #ccc; }
+.cm-summary dd { font-weight: 800; }
+.cm-rounds { max-height: 280px; overflow-y: auto; }
+.cm-rounds li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 4px; border-bottom: 1px solid #3c303d; }
+.cm-blue { color: #6cbcff; }
+.cm-purple { color: #d29aff; }
+.cm-pink { color: #ff79ba; }
+.cm-gold { color: #ffd35a; }
+.cm-minute-result details { margin-top: 12px; }
+.cm-minute-result summary { cursor: pointer; color: #ff9acb; font-weight: 700; }
+.cm-history-day { padding: 12px 0; border-top: 1px solid #453547; }
+.cm-history-day h4 { font-weight: 700; }
+.common-minutes-panel .cm-error { color: #ff8e8e; }

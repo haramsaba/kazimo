@@ -1578,11 +1578,6 @@
 
       updateStats();
 
-      window.CommonMinutes.init({
-        game: 'luckyjet', apiUrl: HISTORY_API_URL,
-        normalizeRound: normalizeApiRound, today: function () { return dateTimeInPakistan(new Date()).date; }
-      });
-
       function pillStyle(value) {
         var v = parseFloat(value);
         if (v >= 10) return { pill: 'pill-hex-high' };
@@ -2474,6 +2469,18 @@
         if (!document.hidden) loadRounds();
       });
       loadRounds();
+
+      if (window.CommonMinutes && typeof window.CommonMinutes.init === 'function') {
+        window.CommonMinutes.init({
+          game: 'luckyjet', apiUrl: HISTORY_API_URL,
+          normalizeRound: normalizeApiRound, today: function () { return dateTimeInPakistan(new Date()).date; }
+        });
+      } else {
+        console.error('Common Minutes could not load: common-minutes.js is unavailable.');
+        var commonMinutesButton = document.getElementById('common-minutes-button');
+        commonMinutesButton.disabled = true;
+        commonMinutesButton.title = 'Common Minutes is unavailable. Reload the page or contact support.';
+      }
     })();
 
     /* ---------- Flowing background light trails ---------- */

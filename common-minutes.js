@@ -67,12 +67,13 @@
   function init(options) {
     var button = document.getElementById('common-minutes-button');
     var panel = document.getElementById('common-minutes-panel');
+    var roundsPanel = document.getElementById('rounds-panel');
     var minuteOptions = Array.from({ length: 60 }, function (_, index) {
       var value = String(index).padStart(2, '0');
       return '<option value="' + value + '">' + value + '</option>';
     }).join('');
     panel.innerHTML = '<div class="cm-header"><h2>Common Minutes Recovery</h2>'
-      + '<button type="button" class="cm-close">Close</button></div>'
+      + '<button type="button" class="cm-close">Back to All Rounds</button></div>'
       + '<p>All matching rounds, in Pakistan time. Past results do not predict future outcomes.</p>'
       + '<p><span class="cm-blue">Blue: 1–1.99x</span> · <span class="cm-purple">Purple: 2–9.99x</span> · '
       + '<span class="cm-pink">Pink: 10–99.99x</span> · <span class="cm-gold">Gold: 100x+</span></p>'
@@ -90,6 +91,7 @@
     var results = panel.querySelector('.cm-results');
     var requestId = 0;
     var days = null;
+    minuteInput.value = options.currentMinute();
 
     function render() {
       if (!days) return;
@@ -101,20 +103,26 @@
         return;
       }
       var failures = days.filter(function (day) { return day.error; });
+      var loading = days.some(function (day) { return day.loading; });
+      var expandedMinutes = Array.from(results.querySelectorAll('.cm-minute-result'))
+        .filter(function (article) { return article.querySelector('details').open; })
+        .map(function (article) { return article.getAttribute('data-minute'); });
       status.textContent = failures.length
         ? 'Could not load ' + failures.map(function (day) { return day.date; }).join(', ') + '. Refresh to retry.'
-        : 'Showing available stored rounds for the selected date and the previous 7 days.';
+        : (loading ? 'Loading available history…' : 'Showing available stored rounds for the selected date and the previous 7 days.');
       results.innerHTML = minutes.map(function (minute) {
         var current = days[0];
-        var currentMarkup = current.error ? '<p class="cm-error">History could not be loaded.</p>'
-          : summaryMarkup(matchingRounds(current.rounds, minute)) + rowsMarkup(matchingRounds(current.rounds, minute));
+        var currentMarkup = current.loading ? '<p>Loading selected date…</p>'
+          : current.error ? '<p class="cm-error">History could not be loaded.</p>'
+            : summaryMarkup(matchingRounds(current.rounds, minute)) + rowsMarkup(matchingRounds(current.rounds, minute));
         var history = days.slice(1).map(function (day) {
+          if (day.loading) return '<section class="cm-history-day"><h4>' + day.date + '</h4><p>Loading…</p></section>';
           if (day.error) return '<section class="cm-history-day"><h4>' + day.date + '</h4><p class="cm-error">History could not be loaded.</p></section>';
           var matches = matchingRounds(day.rounds, minute);
           return '<section class="cm-history-day"><h4>' + day.date + '</h4>' + summaryMarkup(matches) + rowsMarkup(matches) + '</section>';
         }).join('');
-        return '<article class="cm-minute-result"><h3>Minute :' + minute + ' — ' + current.date + '</h3>'
-          + currentMarkup + '<details><summary>Previous 7 days</summary>' + history + '</details></article>';
+        return '<article class="cm-minute-result" data-minute="' + minute + '"><h3>Minute :' + minute + ' — ' + current.date + '</h3>'
+          + currentMarkup + '<details' + (expandedMinutes.indexOf(minute) !== -1 ? ' open' : '') + '><summary>Previous 7 days</summary>' + history + '</details></article>';
       }).join('');
     }
 
@@ -131,12 +139,13 @@
         return;
       }
       var currentRequest = ++requestId;
-      days = null;
-      results.innerHTML = '';
-      status.textContent = 'Loading selected date and previous 7 days…';
       var now = Date.now();
-      Promise.all(Array.from({ length: 8 }, function (_, index) {
-        var day = previousDate(date, index);
+      days = Array.from({ length: 8 }, function (_, index) {
+        return { date: previousDate(date, index), loading: true };
+      });
+      render();
+      days.forEach(function (entry, index) {
+        var day = entry.date;
         var query = new URLSearchParams({ game: options.game, date: day });
         if (day === today) query.set('until', new Date(now).toISOString());
         return fetch(options.apiUrl + '?' + query.toString(), { cache: 'no-store' })
@@ -158,36 +167,47 @@
           }).catch(function (error) {
             console.error('Unable to load common minutes history for ' + day, error);
             return { date: day, error: true };
+          }).then(function (loadedDay) {
+            if (currentRequest !== requestId) return;
+            days[index] = loadedDay;
+            render();
           });
-      })).then(function (loadedDays) {
-        if (currentRequest !== requestId) return;
-        days = loadedDays;
-        render();
       });
     }
 
+    function close() {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      roundsPanel.classList.remove('hidden');
+      button.setAttribute('aria-expanded', 'false');
+      button.classList.remove('is-action-active');
+      requestId++;
+    }
+
     button.addEventListener('click', function () {
-      panel.hidden = !panel.hidden;
-      button.setAttribute('aria-expanded', String(!panel.hidden));
       if (!panel.hidden) {
-        dateInput.max = options.today();
-        if (!dateInput.value) dateInput.value = options.today();
-        load();
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        requestId++;
+        close();
+        return;
       }
+      options.onOpen();
+      roundsPanel.classList.add('hidden');
+      panel.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      button.classList.add('is-action-active');
+      dateInput.max = options.today();
+      if (!dateInput.value) dateInput.value = options.today();
+      load();
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     panel.querySelector('.cm-close').addEventListener('click', function () {
-      panel.hidden = true;
-      button.setAttribute('aria-expanded', 'false');
-      requestId++;
+      close();
       button.focus();
     });
     panel.querySelector('.cm-refresh').addEventListener('click', load);
     dateInput.addEventListener('change', load);
     minuteInput.addEventListener('change', render);
     compareInputs.forEach(function (input) { input.addEventListener('change', render); });
+    return { close: close };
   }
 
   return { init: init, previousDate: previousDate, matchingRounds: matchingRounds, summarize: summarize, color: color, formatTime: formatTime };

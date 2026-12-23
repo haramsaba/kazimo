@@ -1320,8 +1320,6 @@
           </button>
         </div>
 
-        <section id="common-minutes-panel" class="common-minutes-panel" hidden></section>
-
         <!-- Stake / multiplier search (opens from STAKE button) -->
         <div id="stake-panel" class="hidden mt-3 w-full rounded-2xl border border-white/12 bg-[#090915]/70 p-2.5 sm:p-3 backdrop-blur-xl">
           <div class="flex items-center gap-2">
@@ -1415,6 +1413,7 @@
 
     <section id="rounds-scroll-area" class="rounds-scroll-area w-full px-4 sm:px-6 pb-3">
       <div class="mx-auto w-full max-w-3xl">
+        <section id="common-minutes-panel" class="common-minutes-panel" hidden></section>
         <!-- Rounds pills -->
         <div id="rounds-panel" class="rounds-panel w-full rounded-2xl border border-white/12 bg-[#090915]/70 p-3 sm:p-4 backdrop-blur-xl">
           <div class="mb-3 flex items-center justify-between gap-2">
@@ -1483,6 +1482,9 @@
         };
       }
       function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function pkClockToUtc(date, time) {
+        return new Date(date + 'T' + time + '+05:00');
+      }
       function validDate(date) {
         var parsed = new Date(date + 'T00:00:00Z');
         return isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
@@ -1628,6 +1630,7 @@
       actionButtons.forEach(function (button) {
         button.setAttribute('aria-pressed', 'false');
         button.addEventListener('click', function () {
+          if (commonMinutesView) commonMinutesView.close();
           if (button !== gapViewBtn && gapMode) closeGapView();
           actionButtons.forEach(function (candidate) {
             var active = candidate === button;
@@ -2470,10 +2473,24 @@
       });
       loadRounds();
 
+      var commonMinutesView;
       if (window.CommonMinutes && typeof window.CommonMinutes.init === 'function') {
-        window.CommonMinutes.init({
+        commonMinutesView = window.CommonMinutes.init({
           game: 'luckyjet', apiUrl: HISTORY_API_URL,
-          normalizeRound: normalizeApiRound, today: function () { return dateTimeInPakistan(new Date()).date; }
+          normalizeRound: normalizeApiRound,
+          today: function () { return dateTimeInPakistan(new Date()).date; },
+          currentMinute: function () { return dateTimeInPakistan(new Date()).time.slice(3, 5); },
+          onOpen: function () {
+            if (gapMode) closeGapView();
+            if (stakePanel) stakePanel.classList.add('hidden');
+            if (timePanel) timePanel.classList.add('hidden');
+            closeDatePicker();
+            closeRoundCountryMenu();
+            actionButtons.forEach(function (action) {
+              action.classList.remove('is-action-active');
+              action.setAttribute('aria-pressed', 'false');
+            });
+          }
         });
       } else {
         console.error('Common Minutes could not load: common-minutes.js is unavailable.');
